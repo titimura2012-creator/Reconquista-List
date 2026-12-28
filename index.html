@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconquista List - Geometry Dash</title>
+    <!-- Fuentes estilo agresivo/pincel y modernas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #0b1118; 
+            --bg-sidebar: #ffffff; 
+            --bg-card: #ffffff; 
+            --accent-sky: #7cd2ff; 
+            --accent-sky-dark: #3a9fd1; 
+            --text-dark: #1e293b; 
+            --text-light: #ffffff; 
+            --text-muted: #64748b; 
+            --border-color: #e2e8f0; 
+            --font-logo: 'Permanent Marker', cursive;
+            --font-main: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            min-height: 100vh;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-light);
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow: auto;
+            letter-spacing: 0.5px;
+        }
+
+        /* BARRA DE NAVEGACIÓN SUPERIOR */
+        header {
+            background: linear-gradient(90deg, var(--accent-sky) 0%, #bce7ff 100%);
+            padding: 12px 25px;
+            border-bottom: 4px solid #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-family: var(--font-logo);
+            font-size: 2.2rem;
+            color: var(--accent-sky-dark);
+            background: #ffffff;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            font-weight: bold;
+            transform: rotate(-5deg);
+        }
+
+        header h1 {
+            font-family: var(--font-logo);
+            font-size: 2rem;
+            color: #ffffff;
+            text-shadow: 2px 2px 0px var(--accent-sky-dark), 3px 3px 0px rgba(0,0,0,0.15);
+            letter-spacing: 1px;
+        }
+
+        header h1 span {
+            color: #ffffff;
+            font-style: italic;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: var(--accent-sky-dark);
+            background: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            padding: 6px 14px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--accent-sky-dark);
+            color: #ffffff;
+        }
+
+        .page-info {
+            padding: 8px 25px;
+            font-size: 0.95rem;
+            color: #ffffff;
+            background: rgba(255,255,255,0.08);
+            text-align: right;
+            font-family: var(--font-main);
+        }
+
+        .page-info span {
+            font-weight: 700;
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            background: radial-gradient(circle at top right, rgba(124, 210, 255, 0.15) 0%, var(--bg-main) 100%);
+        }
+
+        /* MENÚ LATERAL */
+        .sidebar {
+            width: 340px;
+            background-color: var(--bg-sidebar);
+            border-right: 2px solid var(--accent-sky);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-title {
+            padding: 18px 20px;
+            font-family: var(--font-logo);
+            font-size: 1.3rem;
+            color: #ffffff;
+            background-color: var(--accent-sky-dark);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .list-item {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+            color: var(--text-dark);
+        }
+
+        .list-item:hover {
+            background-color: rgba(124, 210, 255, 0.1);
+            padding-left: 25px;
+        }
+
+        .list-item.active {
+            background: linear-gradient(90deg, #e0f4ff 0%, #ffffff 100%);
+            border-left: 6px solid var(--accent-sky-dark);
+            font-weight: bold;
+        }
+
+        .rank {
+            font-family: var(--font-logo);
+            font-size: 1.5rem;
+            width: 45px;
+            color: var(--accent-sky-dark);
+        }
+
+        .level-meta h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-dark);
+        }
+
+        .level-meta p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* PANEL DE CONTENIDO DE NIVELES */
+        .content-panel {
+            flex: 1;
+            padding: 35px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .level-header {
+            border-bottom: 2px solid rgba(124, 210, 255, 0.3);
+            padding-bottom: 15px;
+        }
+
+        .level-header h2 {
+            font-family: var(--font-logo);
+            font-size: 3rem;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .level-header h2 .header-rank {
+            color: var(--accent-sky);
+            text-shadow: 0 0 10px rgba(124, 210, 255, 0.4);
+        }
+        .level-header h2 .header-rank.top-one { color: #ff4358; text-shadow: 0 0 18px rgba(255, 54, 75, .72); }
+        .level-header.top-one { border-bottom-color: rgba(255, 67, 88, .6); }
+        .top-one-badge { display: inline-block; margin: 0 0 10px 8px; padding: 4px 10px; color: #ffe8eb; background: rgba(239, 54, 72, .2); border: 1px solid rgba(255, 67, 88, .45); border-radius: 999px; font: 700 .76rem var(--font-main); letter-spacing: 1px; vertical-align: middle; }
+        .legacy-badge { display: inline-block; margin-left: 6px; padding: 2px 7px; color: #c5d3df; background: rgba(148, 163, 184, .14); border: 1px solid rgba(148, 163, 184, .3); border-radius: 999px; font-size: .68rem; font-weight: 700; vertical-align: middle; }
+        .level-header .legacy-badge { margin-left: 12px; padding: 7px 14px; color: #d3dae1; background: rgba(148, 163, 184, .2); border-color: rgba(148, 163, 184, .4); font-size: 1.05rem; font-weight: 800; letter-spacing: .04em; }
+
+        .level-header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        .demon-profile {
+            display: grid;
+            gap: 20px;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            animation: demon-profile-enter .32s ease both;
+        }
+        .demon-hero {
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            grid-template-columns: minmax(0, .8fr) minmax(300px, 1.2fr);
+            align-items: center;
+            gap: clamp(20px, 4vw, 44px);
+            min-height: 300px;
+            overflow: hidden;
+            padding: clamp(22px, 4vw, 42px);
+            border: 1px solid rgba(124, 210, 255, .26);
+            border-radius: 18px;
+            background: #0b1722;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, .34);
+        }
+        .demon-hero::before, .demon-hero::after { position: absolute; z-index: -1; inset: -20px; content: ""; pointer-events: none; }
+        .demon-hero::before {
+            background: var(--hero-art, radial-gradient(ellipse at top right, rgba(124, 210, 255, .22), transparent 70%)) center / cover no-repeat;
+            filter: blur(20px) saturate(1.25);
+            opacity: .42;
+        }
+        .demon-hero::after {
+            inset: 0;
+            background: linear-gradient(105deg, rgba(6, 14, 23, .95) 0%, rgba(7, 17, 27, .82) 48%, rgba(7, 17, 27, .43) 100%);
+        }
+        .demon-hero-content { display: grid; justify-items: start; gap: 16px; min-width: 0; }
+        .demon-eyebrow { color: #9ab0c4; font-size: .82rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+        .demon-position {
+            display: inline-flex;
+            align-items: baseline;
+        }
+        .demon-position-number { color: var(--accent-sky); font: 800 clamp(2rem, 3.2vw, 2.7rem)/1 var(--font-logo); letter-spacing: .02em; text-shadow: 0 2px 16px rgba(49, 153, 210, .35); }
+        .demon-profile-title { color: #f0f9ff; font: 700 clamp(2.1rem, 5vw, 3.8rem)/1.02 var(--font-logo); letter-spacing: .01em; overflow-wrap: anywhere; text-shadow: 0 3px 22px rgba(0, 0, 0, .48); }
+        .demon-profile-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .demon-tier-badge, .demon-difficulty-badge, .demon-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 11px;
+            border: 1px solid rgba(124, 210, 255, .3);
+            border-radius: 999px;
+            color: #d9f2ff;
+            background: rgba(7, 19, 30, .68);
+            font-size: .82rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+        }
+        .demon-tier-badge.top-one { color: #ffe8eb; border-color: rgba(255, 67, 88, .6); background: rgba(150, 25, 43, .46); }
+        .demon-tier-badge.top-ten { color: #ffe8b0; border-color: rgba(255, 209, 102, .45); background: rgba(111, 77, 17, .35); }
+        .demon-tier-badge.top-thirty { color: #d9f2ff; }
+        .demon-tier-badge.legacy { color: #d3dae1; border-color: rgba(170, 183, 196, .4); background: rgba(77, 88, 98, .45); }
+        .demon-difficulty-badge { color: #effaff; letter-spacing: 0; }
+        .difficulty-indicator { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #9aa8b5; box-shadow: 0 0 10px currentColor; }
+        .difficulty-easy-demon .difficulty-indicator { color: #50dfa5; background: #50dfa5; }
+        .difficulty-medium-demon .difficulty-indicator { color: #73d8ff; background: #73d8ff; }
+        .difficulty-hard-demon .difficulty-indicator { color: #ffca67; background: #ffca67; }
+        .difficulty-insane-demon .difficulty-indicator { color: #cf91ff; background: #cf91ff; }
+        .difficulty-extreme-demon .difficulty-indicator { color: #ff6577; background: #ff6577; }
+        .difficulty-robtop-demon .difficulty-indicator { color: #ffbf5b; background: #ffbf5b; }
+        .demon-hero-preview {
+            position: relative;
+            min-width: 0;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            border: 1px solid rgba(220, 244, 255, .34);
+            border-radius: 13px;
+            background: rgba(5, 14, 22, .72);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, .42);
+        }
+        .demon-hero-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .demon-hero-preview .image-placeholder { display: grid; height: 100%; min-height: 150px; place-items: center; padding: 18px; color: #a9bfd1; text-align: center; }
+        .demon-hero-preview .image-placeholder[hidden] { display: none; }
+        .demon-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+        .demon-info-card, .demon-stat-card {
+            position: relative;
+            min-width: 0;
+            overflow: hidden;
+            padding: 17px 18px;
+            border: 1px solid rgba(124, 210, 255, .15);
+            border-radius: 12px;
+            background: linear-gradient(145deg, rgba(22, 39, 55, .96), rgba(13, 26, 39, .96));
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+            transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+        }
+        .demon-info-card:hover, .demon-stat-card:hover, .demon-record-card:hover, .placement-history-item:hover { transform: translateY(-2px); border-color: rgba(124, 210, 255, .38); box-shadow: 0 12px 28px rgba(0, 0, 0, .28); }
+        .demon-info-card::before, .demon-stat-card::before { position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent-sky-dark); content: ""; }
+        .demon-info-label, .demon-stat-label { display: block; margin-bottom: 7px; color: #91a9bd; font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .demon-info-value { display: block; color: #effaff; font-size: 1.12rem; font-weight: 700; overflow-wrap: anywhere; }
+        .demon-info-card.difficulty-easy-demon::before { background: #50dfa5; }
+        .demon-info-card.difficulty-medium-demon::before { background: #73d8ff; }
+        .demon-info-card.difficulty-hard-demon::before { background: #ffca67; }
+        .demon-info-card.difficulty-insane-demon::before { background: #cf91ff; }
+        .demon-info-card.difficulty-extreme-demon::before { background: #ff6577; }
+        .demon-info-card.difficulty-robtop-demon::before { background: #ffbf5b; }
+        .demon-section { padding: clamp(18px, 3vw, 25px); border: 1px solid rgba(124, 210, 255, .16); border-radius: 15px; background: linear-gradient(145deg, rgba(18, 33, 47, .98), rgba(12, 24, 36, .98)); box-shadow: 0 10px 28px rgba(0, 0, 0, .22); }
+        .demon-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(154, 190, 218, .16); }
+        .demon-section-heading h3 { margin: 0; color: #eaf8ff; font: 700 1.32rem var(--font-main); letter-spacing: .04em; text-transform: uppercase; }
+        .demon-section-kicker { color: var(--accent-sky); font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+        .demon-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 11px; }
+        .demon-stat-card { padding: 15px; }
+        .demon-stat-value { display: block; color: #f0f9ff; font: 700 1.55rem var(--font-logo); overflow-wrap: anywhere; }
+        .demon-record-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .demon-record-group { min-width: 0; padding: 15px; border: 1px solid rgba(154, 190, 218, .14); border-radius: 12px; background: rgba(5, 15, 24, .38); }
+        .demon-record-group.verifier-group { border-top: 2px solid rgba(255, 202, 103, .72); }
+        .demon-record-group.completer-group { border-top: 2px solid rgba(80, 223, 165, .62); }
+        .demon-record-group h4 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: #dceefa; font: 700 1rem var(--font-main); text-transform: uppercase; }
+        .demon-record-count { color: #91a9bd; font-size: .82rem; }
+        .demon-record-list { display: grid; gap: 8px; list-style: none; }
+        .demon-record-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 10px 12px; border: 1px solid rgba(154, 190, 218, .12); border-radius: 9px; background: rgba(18, 34, 48, .82); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+        .demon-record-player { min-width: 0; padding: 0; border: 0; color: #eaf8ff; background: transparent; font: 700 1rem var(--font-main); text-align: left; text-decoration: underline dotted rgba(124, 210, 255, .5); text-underline-offset: 3px; overflow-wrap: anywhere; cursor: pointer; }
+        .demon-record-player:hover, .demon-record-player:focus-visible { color: var(--accent-sky); }
+        .demon-record-points { flex: 0 0 auto; color: #8ce2b7; font-size: .86rem; font-weight: 800; white-space: nowrap; }
+        .demon-record-empty, .demon-empty-state { color: #91a9bd; font-size: .92rem; }
+        .demon-record-empty { padding: 9px 2px; }
+        .demon-empty-state { padding: 22px; border: 1px dashed rgba(154, 190, 218, .24); border-radius: 10px; text-align: center; }
+        .placement-history-list { display: grid; gap: 9px; list-style: none; }
+        .placement-history-item { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid rgba(154, 190, 218, .13); border-radius: 10px; background: rgba(5, 15, 24, .38); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+        .placement-history-arrow { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; color: #a9bfd1; background: rgba(154, 190, 218, .12); font-weight: 900; }
+        .placement-history-arrow.up { color: #8ce2b7; background: rgba(80, 223, 165, .12); }
+        .placement-history-arrow.down { color: #ff9a9f; background: rgba(255, 101, 119, .12); }
+        .placement-history-arrow.added { color: var(--accent-sky); background: rgba(124, 210, 255, .12); }
+        .placement-history-arrow.removed { color: #c1ccd6; background: rgba(148, 163, 184, .14); }
+        .placement-history-description { color: #e2eff8; font-weight: 700; }
+        .placement-history-release { color: #91a9bd; font-size: .78rem; white-space: nowrap; }
+        .top-one-profile .demon-hero { border-color: rgba(255, 67, 88, .58); background: linear-gradient(135deg, #281018, #100c13); box-shadow: 0 18px 50px rgba(100, 19, 34, .38); }
+        .top-one-profile .demon-hero::before { filter: blur(20px) saturate(1.35) sepia(.45) hue-rotate(300deg); opacity: .48; }
+        .top-one-profile .demon-hero::after { background: linear-gradient(105deg, rgba(28, 5, 11, .96) 0%, rgba(35, 10, 18, .86) 48%, rgba(24, 9, 15, .55) 100%); }
+        .top-one-profile .demon-eyebrow, .top-one-profile .demon-info-label, .top-one-profile .demon-stat-label, .top-one-profile .demon-record-count, .top-one-profile .placement-history-release { color: #d99ba4; }
+        .top-one-profile .demon-position-number { color: #ff4358; text-shadow: 0 2px 18px rgba(255, 67, 88, .55); }
+        .top-one-profile .demon-profile-title { color: #fff0f2; text-shadow: 0 3px 22px rgba(255, 67, 88, .28); }
+        .top-one-profile .demon-status-badge, .top-one-profile .demon-difficulty-badge { border-color: rgba(255, 67, 88, .55); color: #ffe8eb; background: rgba(88, 15, 29, .72); }
+        .top-one-profile .demon-difficulty-badge .difficulty-indicator { color: #ff5264; background: #ff5264; }
+        .top-one-profile .demon-hero-preview { border-color: rgba(255, 110, 125, .58); box-shadow: 0 14px 36px rgba(100, 19, 34, .42); }
+        .top-one-profile .demon-section { border-color: rgba(255, 67, 88, .28); background: linear-gradient(145deg, rgba(55, 20, 30, .98), rgba(24, 14, 22, .98)); }
+        .top-one-profile .demon-section-heading { border-bottom-color: rgba(255, 110, 125, .24); }
+        .top-one-profile .demon-section-heading h3, .top-one-profile .demon-section-kicker { color: #ff7180; }
+        .top-one-profile .demon-info-card, .top-one-profile .demon-stat-card { border-color: rgba(255, 110, 125, .22); background: linear-gradient(145deg, rgba(76, 24, 36, .92), rgba(34, 17, 26, .96)); }
+        .top-one-profile .demon-info-card::before, .top-one-profile .demon-stat-card::before { background: #ff4358; }
+        .top-one-profile .demon-info-card:hover, .top-one-profile .demon-stat-card:hover, .top-one-profile .demon-record-card:hover, .top-one-profile .placement-history-item:hover { border-color: rgba(255, 110, 125, .62); box-shadow: 0 12px 28px rgba(100, 19, 34, .34); }
+        .top-one-profile .demon-info-value, .top-one-profile .demon-stat-value { color: #fff0f2; }
+        .top-one-profile .demon-record-group { border-color: rgba(255, 110, 125, .22); border-top-color: rgba(255, 67, 88, .72); background: rgba(35, 12, 21, .62); }
+        .top-one-profile .demon-record-group.verifier-group, .top-one-profile .demon-record-group.completer-group { border-top-color: rgba(255, 67, 88, .72); }
+        .top-one-profile .demon-record-group h4 { color: #ffd9de; }
+        .top-one-profile .demon-record-card { border-color: rgba(255, 110, 125, .2); background: rgba(61, 19, 31, .76); }
+        .top-one-profile .demon-record-player { color: #ffe8eb; text-decoration-color: rgba(255, 110, 125, .7); }
+        .top-one-profile .demon-record-player:hover, .top-one-profile .demon-record-player:focus-visible { color: #ff7180; }
+        .top-one-profile .demon-record-points { color: #ff8c98; }
+        .top-one-profile .demon-record-empty, .top-one-profile .demon-empty-state { color: #d99ba4; }
+        .top-one-profile .demon-empty-state { border-color: rgba(255, 110, 125, .38); }
+        .top-one-profile .placement-history-item { border-color: rgba(255, 110, 125, .2); background: rgba(35, 12, 21, .62); }
+        .top-one-profile .placement-history-arrow, .top-one-profile .placement-history-arrow.up, .top-one-profile .placement-history-arrow.down, .top-one-profile .placement-history-arrow.added, .top-one-profile .placement-history-arrow.removed { color: #ff9aa4; background: rgba(255, 67, 88, .16); }
+        .top-one-profile .placement-history-description { color: #ffe8eb; }
+        .legacy-profile .demon-hero { border-color: rgba(190, 199, 208, .48); background: linear-gradient(135deg, #242a30, #11171d); box-shadow: 0 18px 50px rgba(0, 0, 0, .38); }
+        .legacy-profile .demon-hero::before { filter: blur(20px) grayscale(.85) saturate(.35); opacity: .46; }
+        .legacy-profile .demon-hero::after { background: linear-gradient(105deg, rgba(10, 13, 17, .96) 0%, rgba(19, 23, 28, .86) 48%, rgba(17, 21, 26, .55) 100%); }
+        .legacy-profile .demon-eyebrow, .legacy-profile .demon-info-label, .legacy-profile .demon-stat-label, .legacy-profile .demon-record-count, .legacy-profile .placement-history-release { color: #b5c0ca; }
+        .legacy-profile .demon-position-number { color: #c1ccd6; text-shadow: 0 2px 18px rgba(193, 204, 214, .35); }
+        .legacy-profile .demon-profile-title { color: #f0f3f5; text-shadow: 0 3px 22px rgba(193, 204, 214, .18); }
+        .legacy-profile .demon-tier-badge.legacy, .legacy-profile .demon-status-badge, .legacy-profile .demon-difficulty-badge { border-color: rgba(190, 199, 208, .46); color: #e0e5e9; background: rgba(54, 61, 69, .72); }
+        .legacy-profile .demon-difficulty-badge .difficulty-indicator { color: #c1ccd6; background: #c1ccd6; }
+        .legacy-profile .demon-hero-preview { border-color: rgba(190, 199, 208, .48); box-shadow: 0 14px 36px rgba(0, 0, 0, .42); }
+        .legacy-profile .demon-section { border-color: rgba(170, 183, 196, .28); background: linear-gradient(145deg, rgba(48, 55, 62, .96), rgba(27, 32, 38, .98)); }
+        .legacy-profile .demon-section-heading { border-bottom-color: rgba(190, 199, 208, .24); }
+        .legacy-profile .demon-section-heading h3, .legacy-profile .demon-section-kicker { color: #c1ccd6; }
+        .legacy-profile .demon-info-card, .legacy-profile .demon-stat-card { border-color: rgba(190, 199, 208, .2); background: linear-gradient(145deg, rgba(62, 70, 78, .92), rgba(35, 40, 46, .96)); }
+        .legacy-profile .demon-info-card::before, .legacy-profile .demon-stat-card::before { background: #9aa8b5; }
+        .legacy-profile .demon-info-card:hover, .legacy-profile .demon-stat-card:hover, .legacy-profile .demon-record-card:hover, .legacy-profile .placement-history-item:hover { border-color: rgba(210, 218, 225, .58); box-shadow: 0 12px 28px rgba(0, 0, 0, .34); }
+        .legacy-profile .demon-info-value, .legacy-profile .demon-stat-value { color: #f0f3f5; }
+        .legacy-profile .demon-record-group { border-color: rgba(190, 199, 208, .2); border-top-color: rgba(170, 183, 196, .68); background: rgba(25, 30, 35, .68); }
+        .legacy-profile .demon-record-group.verifier-group, .legacy-profile .demon-record-group.completer-group { border-top-color: rgba(170, 183, 196, .68); }
+        .legacy-profile .demon-record-group h4 { color: #e0e5e9; }
+        .legacy-profile .demon-record-card { border-color: rgba(190, 199, 208, .18); background: rgba(53, 60, 67, .78); }
+        .legacy-profile .demon-record-player { color: #e8ecef; text-decoration-color: rgba(193, 204, 214, .65); }
+        .legacy-profile .demon-record-player:hover, .legacy-profile .demon-record-player:focus-visible { color: #c1ccd6; }
+        .legacy-profile .demon-record-points { color: #c1ccd6; }
+        .legacy-profile .demon-record-empty, .legacy-profile .demon-empty-state { color: #b5c0ca; }
+        .legacy-profile .demon-empty-state { border-color: rgba(190, 199, 208, .3); }
+        .legacy-profile .placement-history-item { border-color: rgba(190, 199, 208, .18); background: rgba(25, 30, 35, .68); }
+        .legacy-profile .placement-history-arrow, .legacy-profile .placement-history-arrow.up, .legacy-profile .placement-history-arrow.down, .legacy-profile .placement-history-arrow.added, .legacy-profile .placement-history-arrow.removed { color: #c1ccd6; background: rgba(170, 183, 196, .16); }
+        .legacy-profile .placement-history-description { color: #e0e5e9; }
+        @keyframes demon-profile-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+        @media (prefers-reduced-motion: reduce) {
+            .demon-profile { animation: none; }
+            .demon-info-card, .demon-stat-card, .demon-record-card, .placement-history-item { transition: none; }
+            .podium-card, .leaderboard-player-row { transition: none; }
+        }
+
+        .level-header a {
+            color: var(--accent-sky);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .level-header a:hover {
+            text-decoration: underline;
+        }
+
+        /* MARCO DEL VIDEO */
+        .video-wrapper {
+            max-width: 760px;
+            width: 100%;
+            position: relative;
+            border-radius: 8px;
+            padding: 6px;
+            background: linear-gradient(135deg, #ffffff, var(--accent-sky));
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .image-wrapper {
+            max-width: 760px;
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 4px solid rgba(255,255,255,0.15);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            background: #ffffff;
+        }
+
+        .image-wrapper img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            background-color: #000;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* CUADRÍCULA DE PANELES BLANCOS */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 25px;
+            max-width: 760px;
+        }
+
+        .panel-section {
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            padding: 22px;
+            border-top: 4px solid var(--accent-sky-dark);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            color: var(--text-dark);
+        }
+
+        .panel-section h3 {
+            font-family: var(--font-logo);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            letter-spacing: 0.5px;
+            color: var(--accent-sky-dark);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .stats-list, .records-list {
+            list-style: none;
+        }
+
+        .stats-list li, .records-list li {
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-list li:last-child, .records-list li:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+        }
+
+        .value {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .record-user {
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* Botón de récord */
+        .record-proof {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            background: var(--accent-sky-dark);
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .record-proof:hover {
+            background: var(--text-dark);
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-sky-dark);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffffff;
+        }
+
+        /* LIST UPGRADE */
+        :root {
+            --bg-sidebar: #111d2a;
+            --bg-card: #142231;
+            --text-dark: #e7f2fc;
+            --text-muted: #9ab0c4;
+            --border-color: rgba(180, 214, 240, 0.14);
+            --accent-sky-dark: #3199d2;
+        }
+
+        body { background: #08111b; }
+        header {
+            background: rgba(12, 25, 38, 0.94);
+            border-bottom: 1px solid rgba(124, 210, 255, 0.25);
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(14px);
+        }
+        .logo-icon { color: #06121c; background: var(--accent-sky); }
+        header h1 { color: #eaf8ff; text-shadow: none; }
+        .nav-links a { color: #d7efff; background: rgba(124, 210, 255, 0.1); box-shadow: none; }
+        .nav-links a:hover, .nav-links a.active { background: var(--accent-sky-dark); }
+        .page-info { color: #9ab0c4; font-size: .82rem; }
+        .main-container { min-height: 0; overflow: hidden; }
+        .sidebar {
+            flex: 0 0 350px;
+            background: rgba(12, 25, 38, 0.9);
+            border-right: 1px solid rgba(124, 210, 255, 0.2);
+        }
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 20px 12px;
+            color: #effaff;
+            background: transparent;
+            font-size: 1.15rem;
+        }
+        .list-count { color: var(--accent-sky); font: 700 .9rem var(--font-main); }
+        .list-tools { padding: 0 16px 14px; display: grid; gap: 9px; }
+        .list-search, .editor-form input, .editor-form textarea {
+            width: 100%;
+            color: #effaff;
+            background: #0a1622;
+            border: 1px solid rgba(154, 190, 218, .24);
+            border-radius: 9px;
+            padding: 11px 12px;
+            font: 600 1rem var(--font-main);
+        }
+        .list-search:focus, .editor-form input:focus, .editor-form textarea:focus {
+            outline: 2px solid rgba(124, 210, 255, .55);
+            border-color: var(--accent-sky);
+        }
+        .button, .row-action {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: #06121c;
+            background: var(--accent-sky);
+            font: 700 .95rem var(--font-main);
+            cursor: pointer;
+            transition: transform .18s ease, filter .18s ease;
+        }
+        .button:hover, .row-action:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .button-secondary { color: #d8efff; background: rgba(124, 210, 255, .12); border: 1px solid rgba(124, 210, 255, .25); }
+        .button-danger, .row-action.delete { color: #ffe7e7; background: rgba(239, 68, 68, .18); }
+        .list-item {
+            min-height: 72px;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(154, 190, 218, .1);
+            color: var(--text-dark);
+        }
+        .list-item:hover { padding-left: 20px; background: rgba(124, 210, 255, .08); }
+        .list-item.active { background: linear-gradient(90deg, rgba(49, 153, 210, .24), rgba(49, 153, 210, .04)); border-left: 3px solid var(--accent-sky); }
+        .list-item.top-one { background: linear-gradient(100deg, rgba(239, 54, 72, .2), rgba(132, 20, 34, .05)); }
+        .list-item.top-one .rank { color: #ff5264; text-shadow: 0 0 14px rgba(255, 54, 75, .6); }
+        .list-item.top-one .level-meta h3 { color: #ffd9dd; }
+        .list-item.top-one.active { background: linear-gradient(100deg, rgba(239, 54, 72, .36), rgba(132, 20, 34, .12)); border-left-color: #ff4358; }
+        .list-item.top-one.active .rank { color: #ff6474; }
+        .list-item.legacy { background: rgba(148, 163, 184, .1); }
+        .list-item.legacy:hover { background: rgba(148, 163, 184, .17); }
+        .list-item.legacy.active { background: linear-gradient(90deg, rgba(148, 163, 184, .24), rgba(148, 163, 184, .08)); border-left-color: #aab7c4; }
+        .list-item.legacy .rank { color: #aab7c4; }
+        .list-item.legacy .level-meta h3 { color: #cbd5df; }
+        .list-item.legacy .level-meta p { color: #9aa8b5; }
+        .list-item.legacy > .legacy-badge { flex: 0 0 auto; margin-left: auto; }
+        .rank { flex: 0 0 46px; color: var(--accent-sky); font-size: 1.25rem; }
+        .level-meta { min-width: 0; flex: 1; }
+        .level-meta h3 { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; color: #e7f2fc; font-size: 1.05rem; }
+        .level-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .level-meta p { color: #91a9bd; }
+        .row-actions { display: flex; gap: 5px; margin-left: 8px; }
+        .row-action { padding: 5px 8px; font-size: .82rem; }
+        .empty-list { padding: 18px; color: var(--text-muted); text-align: center; }
+        .content-panel { padding: clamp(20px, 4vw, 48px); }
+        .content-panel.top-one-background { background: radial-gradient(ellipse at top left, #3a111b 0%, #211018 42%, #0c1118 100%); }
+        .content-panel.legacy-background { background: radial-gradient(ellipse at top left, #333b44 0%, #20262d 42%, #0c1118 100%); }
+        .level-header { max-width: 920px; padding-bottom: 20px; border-color: rgba(124, 210, 255, .24); }
+        .level-header h2 { font-size: clamp(2rem, 5vw, 3.5rem); overflow-wrap: anywhere; }
+        .image-wrapper, .details-grid { max-width: 920px; }
+        .image-wrapper { min-height: 100px; background: #101f2d; border: 1px solid rgba(124, 210, 255, .22); }
+        .image-wrapper img { max-height: 470px; object-fit: cover; }
+        .image-placeholder { padding: 50px 20px; color: #91a9bd; text-align: center; }
+        .panel-section { background: linear-gradient(145deg, #162737, #101c29); border: 1px solid rgba(124, 210, 255, .13); border-top: 3px solid var(--accent-sky-dark); color: var(--text-dark); }
+        .panel-section h3 { color: var(--accent-sky); }
+        .top-one-details .panel-section { background: linear-gradient(145deg, rgba(91, 24, 37, .82), rgba(31, 19, 30, .96)); border-color: rgba(255, 67, 88, .3); border-top-color: #ff4358; }
+        .top-one-details .panel-section h3 { color: #ff6474; border-bottom-color: rgba(255, 67, 88, .25); }
+        .top-one-details .value, .top-one-details .record-user { color: #ffe8eb; }
+        .top-one-details .record-proof { background: #b92b40; }
+        .legacy-details .panel-section { background: linear-gradient(145deg, rgba(75, 85, 96, .72), rgba(31, 37, 44, .96)); border-color: rgba(148, 163, 184, .28); border-top-color: #9aa8b5; }
+        .legacy-details .panel-section h3 { color: #c1ccd6; border-bottom-color: rgba(148, 163, 184, .22); }
+        .legacy-details .value, .legacy-details .record-user { color: #d3dae1; }
+        .legacy-details .record-proof { background: #66717c; }
+        .value, .record-user { color: #e7f2fc; }
+        .record-proof { display: inline-block; }
+        dialog {
+            width: min(680px, calc(100% - 28px));
+            max-height: 90vh;
+            margin: auto;
+            padding: 0;
+            color: #e7f2fc;
+            background: #101d2a;
+            border: 1px solid rgba(124, 210, 255, .28);
+            border-radius: 16px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .6);
+        }
+        dialog::backdrop { background: rgba(1, 8, 14, .78); backdrop-filter: blur(5px); }
+        .editor-form { display: grid; gap: 14px; padding: 22px; overflow-y: auto; max-height: 90vh; }
+        .editor-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+        .editor-heading h2 { font-family: var(--font-logo); font-size: 1.5rem; }
+        .editor-form label { display: grid; gap: 5px; color: #a9bfd1; font-weight: 700; }
+        .editor-form textarea { min-height: 110px; resize: vertical; }
+        .record-editor { display: grid; gap: 8px; }
+        .record-editor-title { color: #a9bfd1; font-weight: 700; }
+        .record-editor-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 8px; align-items: center; }
+        .record-editor-row select {
+            width: 100%;
+            padding: 10px 8px;
+            color: #effaff;
+            background: #0a1622;
+            border: 1px solid rgba(154, 190, 218, .24);
+            border-radius: 9px;
+            font: 600 1rem var(--font-main);
+        }
+        .editor-form select[name="difficulty"] {
+            width: 100%;
+            padding: 11px 12px;
+            color: #effaff;
+            background: #0a1622;
+            border: 1px solid rgba(154, 190, 218, .24);
+            border-radius: 9px;
+            font: 600 1rem var(--font-main);
+        }
+        .record-editor-row .remove-record { color: #ffe7e7; background: rgba(239, 68, 68, .18); }
+        @media (max-width: 520px) {
+            .record-editor-row { grid-template-columns: minmax(0, 1fr) auto; }
+            .record-editor-row select { grid-column: 1; grid-row: 2; }
+            .record-editor-row .remove-record { grid-column: 2; grid-row: 1 / span 2; }
+        }
+        .editor-hint { color: #91a9bd; font-size: .9rem; }
+        .editor-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+        .admin-status { min-height: 1.2em; color: #9ab0c4; font-size: .86rem; text-align: center; }
+        .sidebar[hidden] { display: none; }
+        .records-page { width: 100%; max-width: 1050px; margin: 0 auto; }
+        .records-page > h2 { margin-bottom: 8px; font: 2rem var(--font-logo); color: #effaff; }
+        .records-intro { margin-bottom: 22px; color: #9ab0c4; }
+        .records-rules { margin-bottom: 20px; }
+        .records-rules p { color: #bdcede; line-height: 1.5; }
+        .changelog-list { display: grid; gap: 18px; }
+        .changelog-entry { margin: 0; }
+        .changelog-entry-major { border-color: rgba(255, 209, 102, .5); background: linear-gradient(145deg, rgba(83, 61, 19, .4), rgba(13, 26, 39, .98) 72%); box-shadow: 0 10px 28px rgba(255, 193, 7, .1); }
+        .changelog-entry-major h3, .changelog-entry-major h4 { color: #ffd166; }
+        .changelog-entry-major .changelog-release-date { color: #e6c876; }
+        .changelog-entry-major strong { color: #ffe3a0; }
+        .changelog-entry h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .changelog-release-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+        .changelog-big-update { padding: 4px 8px; border: 1px solid rgba(255, 209, 102, .52); border-radius: 999px; color: #ffd166; background: rgba(255, 193, 7, .13); box-shadow: 0 0 14px rgba(255, 193, 7, .12); font: 800 .66rem var(--font-main); letter-spacing: .07em; white-space: nowrap; }
+        .changelog-release-date { color: #9ab0c4; font: 600 .82rem var(--font-main); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+        .changelog-entry h4 { margin: 20px 0 10px; color: var(--accent-sky); font: 700 1rem var(--font-main); }
+        .changelog-entry p, .changelog-entry li { color: #bdcede; line-height: 1.55; }
+        .changelog-entry > ul { display: grid; gap: 12px; padding-left: 20px; }
+        .changelog-entry li ul { display: grid; gap: 6px; margin-top: 6px; padding-left: 20px; }
+        .changelog-entry strong { color: #effaff; }
+        .leaderboard-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin: 20px 0 24px; }
+        .leaderboard-stat-card { min-width: 0; padding: 15px 16px; border: 1px solid rgba(124, 210, 255, .17); border-radius: 12px; background: linear-gradient(145deg, rgba(22, 39, 55, .96), rgba(13, 26, 39, .96)); box-shadow: 0 8px 22px rgba(0, 0, 0, .2); }
+        .leaderboard-stat-label { display: block; color: #91a9bd; font-size: .72rem; font-weight: 800; letter-spacing: .08em; line-height: 1.3; text-transform: uppercase; }
+        .leaderboard-stat-value { display: block; margin-top: 7px; color: #effaff; font: 700 1.35rem var(--font-logo); overflow-wrap: anywhere; }
+        .leaderboard-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+        .leaderboard-section-heading h3 { margin: 0; color: #eaf8ff; font: 700 1.2rem var(--font-main); letter-spacing: .04em; text-transform: uppercase; }
+        .leaderboard-section-count { color: #91a9bd; font-size: .82rem; font-weight: 700; }
+        .leaderboard-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; margin-bottom: 24px; }
+        .podium-card { display: grid; grid-template-rows: 1fr auto; min-width: 0; overflow: hidden; border: 1px solid; border-radius: 14px; text-align: center; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+        .podium-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0, 0, 0, .3); }
+        .podium-place-1 { grid-column: 2; grid-row: 1; min-height: 250px; border-color: rgba(255, 209, 102, .55); background: linear-gradient(155deg, rgba(100, 75, 25, .48), rgba(19, 30, 39, .98) 72%); box-shadow: 0 12px 32px rgba(213, 159, 45, .12); }
+        .podium-place-2 { grid-column: 1; grid-row: 1; min-height: 218px; border-color: rgba(202, 216, 229, .38); background: linear-gradient(155deg, rgba(93, 111, 128, .35), rgba(18, 30, 40, .98) 72%); }
+        .podium-place-3 { grid-column: 3; grid-row: 1; min-height: 198px; border-color: rgba(205, 127, 69, .42); background: linear-gradient(155deg, rgba(111, 65, 36, .34), rgba(18, 30, 40, .98) 72%); }
+        .podium-card-content { display: grid; align-content: center; justify-items: center; gap: 8px; min-width: 0; padding: 16px 10px 12px; }
+        .podium-medal { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid currentColor; border-radius: 50%; font: 800 1rem var(--font-logo); }
+        .podium-place-1 .podium-medal { color: #ffd166; background: rgba(255, 209, 102, .13); box-shadow: 0 0 22px rgba(255, 209, 102, .16); }
+        .podium-place-2 .podium-medal { color: #d6e0e8; background: rgba(202, 216, 229, .12); }
+        .podium-place-3 .podium-medal { color: #d99a68; background: rgba(205, 127, 69, .12); }
+        .podium-place-label { color: #bdcede; font-size: .76rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+        .player-history-trigger { max-width: 100%; padding: 0; color: #e7f2fc; background: transparent; border: 0; font: inherit; text-align: left; text-decoration: underline dotted rgba(124, 210, 255, .6); text-underline-offset: 3px; overflow-wrap: anywhere; cursor: pointer; transition: color .16s ease; }
+        .player-history-trigger:hover, .player-history-trigger:focus-visible { color: var(--accent-sky); }
+        .podium-player-name { justify-self: center; font-size: 1.05rem; font-weight: 800; text-align: center; }
+        .podium-place-1 .podium-player-name { color: #ffe6a3; }
+        .podium-place-2 .podium-player-name { color: #e4edf4; }
+        .podium-place-3 .podium-player-name { color: #efbd98; }
+        .podium-points { color: #f0f9ff; font: 700 1.28rem var(--font-logo); }
+        .podium-place-1 .podium-points { color: #ffd166; }
+        .podium-completions { color: #bdcede; font-size: .82rem; }
+        .podium-completions strong { color: #f0f9ff; }
+        .podium-stage { display: grid; min-height: 42px; place-items: center; border-top: 1px solid rgba(255, 255, 255, .09); color: #dce8f1; background: rgba(5, 15, 24, .38); font: 800 1.15rem var(--font-logo); }
+        .podium-place-1 .podium-stage { min-height: 68px; color: #ffe6a3; background: linear-gradient(180deg, rgba(255, 209, 102, .18), rgba(255, 209, 102, .05)); }
+        .podium-place-2 .podium-stage { min-height: 52px; color: #e4edf4; background: linear-gradient(180deg, rgba(202, 216, 229, .13), rgba(202, 216, 229, .04)); }
+        .podium-place-3 .podium-stage { min-height: 38px; color: #efbd98; background: linear-gradient(180deg, rgba(205, 127, 69, .15), rgba(205, 127, 69, .04)); }
+        .leaderboard-player-list { display: grid; gap: 9px; }
+        .leaderboard-player-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(120px, auto); align-items: center; gap: 14px; min-width: 0; padding: 12px 15px; border: 1px solid rgba(124, 210, 255, .13); border-radius: 11px; background: linear-gradient(110deg, rgba(18, 34, 48, .94), rgba(11, 24, 36, .96)); transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+        .leaderboard-player-row:nth-child(even) { background: linear-gradient(110deg, rgba(21, 39, 54, .96), rgba(12, 27, 40, .98)); }
+        .leaderboard-player-row:hover { transform: translateY(-2px); border-color: rgba(124, 210, 255, .34); box-shadow: 0 10px 24px rgba(0, 0, 0, .22); }
+        .leaderboard-player-rank { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid rgba(124, 210, 255, .18); border-radius: 10px; color: #b7c9d8; background: rgba(124, 210, 255, .07); font: 700 1rem var(--font-logo); }
+        .leaderboard-player-info { display: grid; gap: 6px; min-width: 0; }
+        .leaderboard-player-name { justify-self: start; font-size: 1.02rem; font-weight: 800; }
+        .leaderboard-player-metrics { display: flex; flex-wrap: wrap; gap: 5px 18px; color: #9ab0c4; font-size: .82rem; }
+        .leaderboard-player-metric { display: inline-flex; align-items: baseline; gap: 5px; }
+        .leaderboard-player-metric strong { color: #e7f2fc; font-size: .94rem; }
+        .leaderboard-player-score { display: grid; justify-items: end; gap: 2px; white-space: nowrap; }
+        .leaderboard-player-score strong { color: var(--accent-sky); font: 700 1.12rem var(--font-logo); }
+        .leaderboard-player-score span { color: #91a9bd; font-size: .72rem; font-weight: 700; text-transform: uppercase; }
+        .records-empty { padding: 20px; color: #9ab0c4; text-align: center; }
+        .player-profile-back { margin-bottom: 16px; }
+        .player-profile-summary { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: -10px 0 22px; color: #bdcede; }
+        .player-profile-summary strong { color: var(--accent-sky); }
+        .player-level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .player-level-card { overflow: hidden; border: 1px solid rgba(124, 210, 255, .2); border-radius: 10px; background: #101d2a; }
+        .player-level-image { aspect-ratio: 16 / 9; background: #0b1520; }
+        .player-level-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .player-level-image .image-placeholder { display: grid; height: 100%; min-height: 100px; place-items: center; padding: 12px; color: #9ab0c4; text-align: center; }
+        .player-level-image .image-placeholder[hidden] { display: none; }
+        .player-level-details { padding: 12px; }
+        .player-level-rank { color: var(--accent-sky); font-size: .85rem; font-weight: 700; }
+        .player-level-details h4 { margin: 3px 0 8px; color: #effaff; font-size: 1rem; }
+        .player-level-details p { margin-top: 5px; color: #bdcede; font-size: .9rem; }
+        .leaderboard tbody tr:first-child td:first-child { color: #ffd166; font-weight: 700; }
+        .leaderboard .points-cell { font-weight: 700; color: var(--accent-sky); white-space: nowrap; }
+        .records-empty { padding: 20px; color: #9ab0c4; text-align: center; }
+        @media (max-width: 980px) {
+            .leaderboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 980px) {
+            .demon-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+            .demon-hero-preview { max-width: 760px; width: 100%; }
+        }
+        @media (max-width: 760px) {
+            header { padding: 10px 14px; flex-wrap: wrap; gap: 10px; }
+            header h1 { font-size: 1.35rem; }
+            .logo-container { gap: 9px; }
+            .logo-icon { width: 38px; height: 38px; font-size: 1.8rem; }
+            .nav-links { width: 100%; gap: 7px; }
+            .nav-links a, .nav-links .language-toggle { flex: 1; text-align: center; padding: 7px 5px; font-size: .8rem; }
+            .page-info { padding: 7px 12px; text-align: left; overflow-wrap: anywhere; }
+            .main-container { flex-direction: column; overflow: visible; }
+            .sidebar { flex: initial; width: 100%; max-height: 48vh; border-right: 0; border-bottom: 1px solid rgba(124, 210, 255, .2); }
+            .content-panel { overflow: visible; }
+            .details-grid { grid-template-columns: 1fr; }
+            .demon-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+            .demon-hero-preview { max-width: 760px; width: 100%; }
+            .demon-record-groups { grid-template-columns: 1fr; }
+            .placement-history-item { grid-template-columns: 35px minmax(0, 1fr); }
+            .placement-history-release { grid-column: 2; }
+            .list-item { padding: 10px 14px; }
+            .leaderboard-player-row { grid-template-columns: 42px minmax(0, 1fr); gap: 10px; padding: 11px; }
+            .leaderboard-player-score { grid-column: 2; grid-row: 2; justify-items: start; display: flex; align-items: baseline; gap: 6px; }
+            .leaderboard-player-score span { font-size: .68rem; }
+        }
+        @media (max-width: 520px) {
+            .leaderboard-podium { gap: 6px; }
+            .podium-place-1 { min-height: 206px; }
+            .podium-place-2 { min-height: 180px; }
+            .podium-place-3 { min-height: 164px; }
+            .podium-card-content { gap: 6px; padding: 12px 5px 8px; }
+            .podium-medal { width: 34px; height: 34px; font-size: .9rem; }
+            .podium-place-label { font-size: .64rem; letter-spacing: .04em; }
+            .podium-player-name { font-size: .85rem; }
+            .podium-points { font-size: .96rem; }
+            .podium-completions { font-size: .7rem; }
+            .podium-stage { min-height: 32px; }
+            .podium-place-1 .podium-stage { min-height: 50px; }
+            .podium-place-2 .podium-stage { min-height: 40px; }
+            .podium-place-3 .podium-stage { min-height: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CABECERA -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">R</div>
+            <h1>RECONQUISTA <span>LIST</span></h1>
+        </div>
+        <nav class="nav-links">
+            <a href="#demon-list" class="active" data-view="demons" data-i18n="demonList">Demon List</a>
+            <a href="#records" data-view="records" data-i18n="records">Records</a>
+            <a href="#changelog" data-view="changelog" data-i18n="changelog">Changelog</a>
+            <button class="button language-toggle" id="language-toggle" type="button" aria-label="Change language">Español</button>
+        </nav>
+    </header>
+    <div class="page-info"><span data-i18n="pageName">Reconquista Demon List</span> <span id="page-path" data-i18n="savedLocally">• Your changes are saved in this browser</span></div>
+
+    <!-- CUERPO -->
+    <div class="main-container">
+        
+        <!-- Sidebar Blanco -->
+        <aside class="sidebar" aria-label="Demon list" data-i18n-aria-label="demonList">
+            <div class="sidebar-title"><span data-i18n="demonRankings">DEMON RANKINGS</span><span class="list-count" id="list-count"></span></div>
+            <div class="list-tools">
+                <input class="list-search" id="list-search" type="search" placeholder="Search levels or creators…" aria-label="Search demons" data-i18n-placeholder="searchPlaceholder" data-i18n-aria-label="searchDemons">
+                <button class="button button-secondary" id="admin-toggle" type="button" aria-pressed="false" data-i18n="enableEditing">Enable editing</button>
+                <button class="button" id="add-demon" type="button" hidden data-i18n="addDemon">＋ Add a demon</button>
+                <div class="admin-status" id="admin-status" aria-live="polite"></div>
+            </div>
+            <div id="demon-list">
+                <!-- Se inyecta dinámicamente -->
+            </div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <div class="content-panel" id="content-panel">
+            <!-- Se inyecta dinámicamente -->
+        </div>
+
+    </div>
+
+    <dialog id="demon-editor" aria-labelledby="editor-title">
+        <form class="editor-form" id="editor-form">
+            <div class="editor-heading"><h2 id="editor-title">Add a demon</h2><button class="button button-secondary" id="close-editor" type="button" aria-label="Close editor" data-i18n-aria-label="closeEditor">✕</button></div>
+            <label><span data-i18n="levelName">Level name</span><input name="title" required maxlength="80"></label>
+            <label><span data-i18n="creator">Creator</span><input name="creator" required maxlength="80"></label>
+            <label><span data-i18n="publisher">Publisher</span><input name="publisher" required maxlength="80"></label>
+            <label><span data-i18n="minimumRequirement">Minimum requirement</span><input name="requirement" required maxlength="30" value="100%"></label>
+            <label><span data-i18n="difficulty">Difficulty</span><select name="difficulty" required>
+                <option value="Easy Demon" data-i18n="easyDemon">Easy Demon</option>
+                <option value="Medium Demon" data-i18n="mediumDemon">Medium Demon</option>
+                <option value="Hard Demon" data-i18n="hardDemon">Hard Demon</option>
+                <option value="Insane Demon" data-i18n="insaneDemon">Insane Demon</option>
+                <option value="Extreme Demon" data-i18n="extremeDemon">Extreme Demon</option>
+                <option value="Not Rated" data-i18n="notRated">Not Rated</option>
+                <option value="RobTop Demon" data-i18n="robtopDemon">RobTop Demon</option>
+            </select></label>
+            <label id="estimated-difficulty-field" hidden><span id="estimated-difficulty-label">Estimated Difficulty</span><select name="estimatedDifficulty">
+                <option value="" data-i18n="selectEstimate">Select an estimate (optional)</option>
+                <option value="Easy Demon" data-i18n="easyDemon">Easy Demon</option>
+                <option value="Medium Demon" data-i18n="mediumDemon">Medium Demon</option>
+                <option value="Hard Demon" data-i18n="hardDemon">Hard Demon</option>
+                <option value="Insane Demon" data-i18n="insaneDemon">Insane Demon</option>
+                <option value="Extreme Demon" data-i18n="extremeDemon">Extreme Demon</option>
+            </select></label>
+            <label><span data-i18n="placement">Placement in the list</span><input name="placement" type="number" required min="1" value="1"></label>
+            <p class="editor-hint"><span data-i18n="pointsAwarded">Points awarded automatically:</span> <strong id="placement-points">300 pts</strong></p>
+            <label><span data-i18n="previewPath">Preview image path or URL</span><input name="imageUrl" maxlength="500" placeholder="images/level-preview.jpg"></label>
+            <label><span data-i18n="uploadPreview">Or upload a preview image</span><input name="imageFile" type="file" accept="image/*"></label>
+            <label><span data-i18n="youtubeUrl">YouTube embed URL</span><input name="videoUrl" maxlength="500" placeholder="https://www.youtube.com/embed/…"></label>
+            <div class="record-editor"><span class="record-editor-title" data-i18n="records">Records</span><div id="record-fields"></div><button class="button button-secondary" id="add-record" type="button" data-i18n="addRecord">＋ Add record</button></div>
+            <p class="editor-hint" data-i18n="recordRoleHint">For each player, choose whether they are the verifier or a completer.</p>
+            <p class="editor-hint" data-i18n="editorStorageHint">Changes are stored only in this browser. Upload an image from your device, or enter its path/URL.</p>
+            <div class="editor-actions"><button class="button button-secondary" id="cancel-editor" type="button" data-i18n="cancel">Cancel</button><button class="button" type="submit" data-i18n="saveLevel">Save level</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="owner-code-dialog" aria-labelledby="owner-code-title">
+        <form class="editor-form" id="owner-code-form">
+            <div class="editor-heading"><h2 id="owner-code-title" data-i18n="ownerCodeTitle">Owner access</h2></div>
+            <p class="editor-hint">Solo el dueño de la list puede editar la lista, pensabas que te iba a dejar? ;)</p>
+            <label><span data-i18n="ownerCodeLabel">Owner code</span><input name="ownerCode" type="password" inputmode="numeric" autocomplete="off" required></label>
+            <p class="admin-status" id="owner-code-error" aria-live="polite"></p>
+            <div class="editor-actions"><button class="button button-secondary" id="cancel-owner-code" type="button" data-i18n="cancel">Cancel</button><button class="button" type="submit" data-i18n="unlockEditing">Unlock editing</button></div>
+        </form>
+    </dialog>
+
+    <!-- JS -->
+    <script>
+        // DATOS INICIALES DE NIVELES Y POSICIONES
+        let demonsData = {
+    "1":  {
+              "title":  "HeLL",
+              "creator":  "Serponge",
+              "publisher":  "Serponge",
+              "videoUrl":  "",
+              "imageUrl":  "HeLL.png",
+              "requirement":  "100%",
+              "difficulty":  "Medium Demon",
+              "estimatedDifficulty":  "",
+              "points":  1500,
+              "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+          },
+    "2":  {
+              "title":  "Ultra Violence",
+              "creator":  "Xender Game",
+              "publisher":  "Viprin",
+              "videoUrl":  "",
+              "imageUrl":  "Ultra Violence.png",
+              "requirement":  "100%",
+              "difficulty":  "Medium Demon",
+              "estimatedDifficulty":  "",
+              "points":  1400,
+              "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+          },
+    "3":  {
+              "title":  "Paracosm Circles",
+              "creator":  "N1X0",
+              "publisher":  "N1X0",
+              "videoUrl":  "",
+              "imageUrl":  "Paracosm Circles.png",
+              "requirement":  "100%",
+              "difficulty":  "Medium Demon",
+              "estimatedDifficulty":  "",
+              "points":  1350,
+              "records":  [{"user":"Lucas22Riv","proof":"Verificador"}]
+          },
+    "4":  {
+              "title":  "Bloudeleuste",
+              "creator":  "MrSpaghetti",
+              "publisher":  "MrSpaghetti \u0026 Hyden",
+              "videoUrl":  "",
+              "imageUrl":  "Bloudeleuste.png",
+              "requirement":  "100%",
+              "difficulty":  "Easy Demon",
+              "estimatedDifficulty":  "",
+              "points":  1300,
+              "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+          },
+    "5":  {
+              "title":  "Sakupen Egg",
+              "creator":  "Sivlol",
+              "publisher":  "Sivlol",
+              "videoUrl":  "",
+              "imageUrl":  "Sakupen Egg.jpeg",
+              "requirement":  "100%",
+              "difficulty":  "Medium Demon",
+              "estimatedDifficulty":  "",
+              "points":  1250,
+              "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+          },
+    "6":  {
+              "title":  "Freedom",
+              "creator":  "mrPPs",
+              "publisher":  "mrPPs",
+              "videoUrl":  "",
+              "imageUrl":  "Freedom.png",
+              "requirement":  "100%",
+              "difficulty":  "Easy Demon",
+              "estimatedDifficulty":  "",
+              "points":  1200,
+              "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"}]
+          },
+    "7":  {
+              "title":  "Thermodinamix",
+              "creator":  "Edooox",
+              "publisher":  "Edooox",
+              "videoUrl":  "",
+              "imageUrl":  "Thermodinamix.png",
+              "requirement":  "100%",
+              "difficulty":  "Easy Demon",
+              "estimatedDifficulty":  "",
+              "points":  1150,
+              "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+          },
+    "8":  {
+              "title":  "B",
+              "creator":  "Motleyorc \u0026 ScorchVx",
+              "publisher":  "Motleyorc",
+              "videoUrl":  "",
+              "imageUrl":  "B.jpeg",
+              "requirement":  "100%",
+              "difficulty":  "Medium Demon",
+              "estimatedDifficulty":  "",
+              "points":  1100,
+              "records":  [{"user":"PurpleDusk13","proof":"Verificador"},{"user":"Thiagucho2012","proof":"100%"}]
+          },
+    "9":  {
+              "title":  "Bloudebafe",
+              "creator":  "MrSpaghetti \u0026 Hydren",
+              "publisher":  "MrSpaaghetti",
+              "videoUrl":  "",
+              "imageUrl":  "Bloudebafe.png",
+              "requirement":  "100%",
+              "difficulty":  "Easy Demon",
+              "estimatedDifficulty":  "",
+              "points":  1050,
+              "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+          },
+    "10":  {
+               "title":  "Death Moon",
+               "creator":  "Caustic",
+               "publisher":  "Caustic",
+               "videoUrl":  "",
+               "imageUrl":  "Death Moon.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  1000,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Lucas22RIV","proof":"100%"},{"user":"Kenjakuro","proof":"100%"}]
+           },
+    "11":  {
+               "title":  "Ultra Paracosm",
+               "creator":  "Xtrullor",
+               "publisher":  "Xtrullor",
+               "videoUrl":  "",
+               "imageUrl":  "Ultra Paracosm.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  950,
+               "records":  [{"user":"Lucas22RIV","proof":"Verificador"}]
+           },
+    "12":  {
+               "title":  "X",
+               "creator":  "TriAxis",
+               "publisher":  "TriAxis",
+               "videoUrl":  "",
+               "imageUrl":  "X.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  900,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"}]
+           },
+    "13":  {
+               "title":  "Anima",
+               "creator":  "BraedenTheCroco",
+               "publisher":  "BraedenTheCroco",
+               "videoUrl":  "",
+               "imageUrl":  "Anima.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  850,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+           },
+    "14":  {
+               "title":  "Broken Roulette",
+               "creator":  "NoFlix",
+               "publisher":  "NoFlix",
+               "videoUrl":  "",
+               "imageUrl":  "Broken Roulette.png",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  800,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"}]
+           },
+    "15":  {
+               "title":  "Problematic",
+               "creator":  "Dhafin",
+               "publisher":  "Dhafin",
+               "videoUrl":  "",
+               "imageUrl":  "Problematic.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  750,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Lucas22RIV","proof":"100%"}]
+           },
+    "16":  {
+               "title":  "Retro Circles",
+               "creator":  "Nacht21",
+               "publisher":  "Nacht21",
+               "videoUrl":  "",
+               "imageUrl":  "Retro Circles.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  700,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"},{"user":"Lucas22RIV","proof":"100%"}]
+           },
+    "17":  {
+               "title":  "Deadlocked",
+               "creator":  "RobTop",
+               "publisher":  "RobTop",
+               "videoUrl":  "",
+               "imageUrl":  "Deadlocked.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "RobTop Demon",
+               "estimatedDifficulty":  "Medium Demon",
+               "points":  650,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"}]
+           },
+    "18":  {
+               "title":  "Speed Racer",
+               "creator":  "ZenthicAlpha",
+               "publisher":  "ZenthicAlpha",
+               "videoUrl":  "",
+               "imageUrl":  "Speed Racer.png",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  600,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"}]
+           },
+    "19":  {
+               "title":  "Ablaze",
+               "creator":  "Wav",
+               "publisher":  "Wav",
+               "videoUrl":  "",
+               "imageUrl":  "Ablaze.jpg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  550,
+               "records":  [{"user":"Thenkafu","proof":"Verificador"}]
+           },
+    "20":  {
+               "title":  "Speed of light",
+               "creator":  "TheRealSalad",
+               "publisher":  "TheRealSalad",
+               "videoUrl":  "",
+               "imageUrl":  "At the speed of light.png",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  500,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"}]
+           },
+    "21":  {
+               "title":  "Error",
+               "creator":  "ilSanE",
+               "publisher":  "ilSanE",
+               "videoUrl":  "",
+               "imageUrl":  "Error.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  450,
+               "records":  [{"user":"thenkafu","proof":"Verificador"},{"user":"Thiagucho2012","proof":"100%"}]
+           },
+    "22":  {
+               "title":  "Into The Mainframe",
+               "creator":  "iiJason124",
+               "publisher":  "iiJason124",
+               "videoUrl":  "",
+               "imageUrl":  "Into The Mainframe.png",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  400,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+           },
+    "23":  {
+               "title":  "Theory of every v2",
+               "creator":  "Neptune",
+               "publisher":  "Neptune",
+               "videoUrl":  "",
+               "imageUrl":  "Theory of every v2.png",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  350,
+               "records":  [{"user":"Kenjakuro","proof":"Verificador"}]
+           },
+    "24":  {
+               "title":  "Change Of Scene",
+               "creator":  "Bli",
+               "publisher":  "Bli",
+               "videoUrl":  "",
+               "imageUrl":  "Change Of Scene.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  300,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+           },
+    "25":  {
+               "title":  "Red Alert",
+               "creator":  "ratliffigd",
+               "publisher":  "ratliffigd",
+               "videoUrl":  "",
+               "imageUrl":  "Red Alert.png",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  250,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"}]
+           },
+    "26":  {
+               "title":  "Invisible Clubstep",
+               "creator":  "Krmal",
+               "publisher":  "Krmal",
+               "videoUrl":  "",
+               "imageUrl":  "Invisible Clubstep.png",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  200,
+               "records":  [{"user":"Kenjakuro","proof":"Verificador"}]
+           },
+    "27":  {
+               "title":  "Blue Hell",
+               "creator":  "Lazye",
+               "publisher":  "Lazye",
+               "videoUrl":  "",
+               "imageUrl":  "Blue Hell.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  150,
+               "records":  [{"user":"PurpleDusk13","proof":"Verificador"},{"user":"Thiagucho2012","proof":"100%"}]
+           },
+    "28":  {
+               "title":  "GG",
+               "creator":  "Mulpan",
+               "publisher":  "Mulpan",
+               "videoUrl":  "",
+               "imageUrl":  "GG.png",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  100,
+               "records":  []
+           },
+    "29":  {
+               "title":  "Theory of everything 2",
+               "creator":  "RobTop",
+               "publisher":  "RobTop",
+               "videoUrl":  "",
+               "imageUrl":  "Theory of everything 2.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "RobTop Demon",
+               "estimatedDifficulty":  "Easy Demon",
+               "points":  100,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"},{"user":"Kenjakuro","proof":"100%"}]
+           },
+    "30":  {
+               "title":  "Impulse",
+               "creator":  "MrKoolTrix",
+               "publisher":  "MrKoolTrix",
+               "videoUrl":  "",
+               "imageUrl":  "Impulse.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  100,
+               "records":  [{"user":"PurpleDusk13","proof":"Verificador"}]
+           },
+    "31":  {
+               "title":  "GG EZ",
+               "creator":  "Wetols",
+               "publisher":  "Wetols",
+               "videoUrl":  "",
+               "imageUrl":  "GG EZ.jpeg",
+               "requirement":  "100%",
+               "difficulty":  "Easy Demon",
+               "estimatedDifficulty":  "",
+               "points":  0,
+               "records":  [{"user":"Thiagucho2012","proof":"Verificador"}]
+           }
+};
+        const previousBuiltInLevels = demonsData;
+        demonsData = {
+            "1": {
+                "title": "Nine Circles",
+                "creator": "Zobros & more",
+                "publisher": "Zobros",
+                "videoUrl": "",
+                "imageUrl": "Nine Circles.png",
+                "requirement": "100%",
+                "difficulty": "Hard Demon",
+                "estimatedDifficulty": "",
+                "points": 1500,
+                "records": [
+                    { "user": "Lucas22Riv", "proof": "Verificador" },
+                    { "user": "Thiagucho2012", "proof": "100%" }
+                ]
+            },
+            ...Object.fromEntries(Object.entries(previousBuiltInLevels).map(([rank, demon]) => [String(Number(rank) + 1), demon]))
+        };
+        const builtInLevelsWithBims = Object.values(demonsData);
+        builtInLevelsWithBims.splice(3, 0, {
+            title: "bims level",
+            creator: "bimms",
+            publisher: "bimms",
+            videoUrl: "",
+            imageUrl: "bims level.png",
+            requirement: "100%",
+            difficulty: "Medium Demon",
+            estimatedDifficulty: "",
+            points: 1300,
+            records: [{ user: "Lucas22Riv", proof: "Verificador" }]
+        });
+        demonsData = Object.fromEntries(builtInLevelsWithBims.map((demon, index) => [String(index + 1), demon]));
+        const STORAGE_KEY = 'reconquista-demon-list-v6';
+        const PREVIOUS_STORAGE_KEY = 'reconquista-demon-list-v5';
+        const LEGACY_STORAGE_KEY = 'reconquista-demon-list-v4';
+        const OLDEST_STORAGE_KEY = 'reconquista-demon-list-v3';
+        const BUILT_IN_DATA_MIGRATION_KEY = 'reconquista-built-in-data-v1';
+        const RECORD_DATA_MIGRATION_KEY = 'reconquista-record-data-v1';
+        const ORDER_CHANGE_STORAGE_KEY = 'reconquista-order-changelog-v1';
+        const LANGUAGE_STORAGE_KEY = 'reconquista-language-v1';
+        const OWNER_EDIT_CODE = '25051291218';
+        const translations = {
+            en: {
+                demonList: 'Demon List', records: 'Records', changelog: 'Changelog', changeLanguage: 'Change language',
+                pageName: 'Reconquista Demon List', savedLocally: '• Your changes are saved in this browser',
+                demonRankings: 'DEMON RANKINGS', searchPlaceholder: 'Search levels or creators…', searchDemons: 'Search demons',
+                enableEditing: 'Enable editing', finishEditing: 'Finish editing', addDemon: '＋ Add a demon',
+                ownerCodeTitle: 'Owner access', ownerCodeLabel: 'Owner code', unlockEditing: 'Unlock editing',
+                incorrectOwnerCode: 'Incorrect code. Editing remains locked.',
+                levelName: 'Level name', creator: 'Creator', publisher: 'Publisher', minimumRequirement: 'Minimum requirement',
+                difficulty: 'Difficulty', easyDemon: 'Easy Demon', mediumDemon: 'Medium Demon', hardDemon: 'Hard Demon',
+                insaneDemon: 'Insane Demon', extremeDemon: 'Extreme Demon', notRated: 'Not Rated', robtopDemon: 'RobTop Demon',
+                selectEstimate: 'Select an estimate (optional)', estimatedDifficulty: 'Estimated Difficulty',
+                robtopEstimatedDifficulty: 'RobTop Estimated Difficulty', placement: 'Placement in the list',
+                pointsAwarded: 'Points awarded automatically:', previewPath: 'Preview image path or URL',
+                uploadPreview: 'Or upload a preview image', youtubeUrl: 'YouTube embed URL', addRecord: '＋ Add record',
+                recordRoleHint: 'For each player, choose whether they are the verifier or a completer.',
+                editorStorageHint: 'Changes are stored only in this browser. Upload an image from your device, or enter its path/URL.',
+                cancel: 'Cancel', saveLevel: 'Save level', closeEditor: 'Close editor',
+                editingEnabled: 'Editing is enabled on this device', savedInBrowser: 'Saved in this browser',
+                saveUnavailable: 'Could not save (browser storage unavailable)', points: 'Points', verifier: 'Verificador',
+                completer: '100%', playerName: 'Player name', recordRole: 'Record role', removeRecord: 'Remove record',
+                levelCount: '{count} LEVELS', by: 'By', edit: 'Edit', delete: 'Delete',
+                noSearchMatches: 'No demons match your search.', noRecords: 'No records submitted yet',
+                createdBy: 'Created by', publishedBy: 'Published by', topDemon: 'TOP DEMON',
+                previewOf: 'Preview of', previewUnavailable: 'Preview unavailable',
+                addPreviewHint: 'Add a preview image while editing this level.', levelDetails: 'Level details',
+                recordsTitle: 'Records', difficultyLabel: 'Difficulty', requirementLabel: 'Minimum requirement',
+                pointsLabel: 'Points', playerRecords: 'Player Records',
+                currentPosition: 'Current position', listStatus: 'List status', topOneBadge: 'TOP 1',
+                topTenBadge: 'TOP 10', topThirtyBadge: 'TOP 30', top30Status: 'Top 30',
+                demonStatistics: 'Demon Statistics', registeredRecords: 'Registered records',
+                registeredVerifications: 'Verifications', registeredCompletions: 'Completions',
+                levelPoints: 'Points awarded', verifierTitle: 'Verifier', completersTitle: 'Completers',
+                noDemonRecords: 'No records have been registered for this level yet.',
+                noVerifierRecord: 'No verifier has been listed.',
+                noCompletionRecords: 'No 100% completions have been registered.',
+                openPlayerProfile: 'Open {name}’s profile',
+                placementHistory: 'Placement History',
+                placementMovedUp: 'Moved up from #{from} to #{to}',
+                placementMovedDown: 'Moved down from #{from} to #{to}',
+                placementStayed: 'Stayed at #{rank}',
+                placementAdded: 'Added to the list at #{rank}',
+                placementRemoved: 'Removed from the list at #{rank}',
+                placementTopOne: 'Reached Top 1, replacing {previousTop}',
+                placementTopOneDays: 'Reached Top 1, replacing {previousTop} after {days} days',
+                historyVersion: 'Version {version}',
+                recordsIntro: 'Player points from verified completions and level verifications.',
+                scoringRules: 'Scoring rules',
+                scoringDescription: 'Top 1 awards 1,500 points and Top 2 awards 1,400. From Top 3 through Top 28, points decrease by 50 per rank, reaching 100 at Top 28; Top 29 and Top 30 also award 100. Verifiers earn a 50-point bonus on Top 30 levels. Levels ranked below Top 30 become Legacy levels and award no points.',
+                leaderboardPodium: 'Top 3 Podium', leaderboardRankings: 'Remaining Rankings',
+                firstPlace: '1st place', secondPlace: '2nd place', thirdPlace: '3rd place',
+                totalRankedPlayers: 'Ranked players', totalCompletions: '100% completions',
+                totalVerifications: 'Total verifications', totalPlayerPoints: 'Total points earned',
+                legacyLevel: 'LEGACY',
+                legacyLevelUpdate: 'Any level that falls outside the Top 30 becomes a Legacy level and no longer awards points.',
+                pointsScaleUpdate: 'Updated scoring: Top 1 awards 1,500 points, Top 2 awards 1,400, and each rank below Top 2 loses 50 points through Top 28; Top 28–30 award 100 points.',
+                difficultyDataUpdate: 'Saved every level’s in-game difficulty in the built-in list, including estimates for both RobTop levels.',
+                requirementDataUpdate: 'Set the minimum completion requirement to 100% for every level.',
+                rank: 'Rank', player: 'Player', completions: '100% completions', verifications: 'Verifications',
+                noPlayerRecords: 'No player records have been added yet.',
+                changelogTitle: 'Changelog',
+                changelogIntro: 'A HUGE UPDATE! Reconquista List version 2.2!',
+                release23: 'Version 2.3',
+                release23Status: 'In development',
+                bigUpdate: 'BIG UPDATE',
+                playerProfilesUpdate: 'Added clickable player profiles to the Records section, showing each player’s completed levels with images and record details.',
+                demonProfilesRedesignUpdate: 'Redesigned individual demon pages with a larger level preview, placement and difficulty badges, level information and statistics, organized verifier and completer records, and available placement history.',
+                topOneRedThemeUpdate: 'Applied a red color theme across the Top 1 demon profile, including its preview framing, information and statistics cards, records, and placement history.',
+                legacyProfileThemeUpdate: 'Applied a silver-gray theme across Legacy demon profiles, including their preview framing, information and statistics cards, records, and placement history.',
+                recordsLeaderboardUpdate: 'Redesigned the main Records leaderboard with a top-three podium, player statistics, and responsive ranking cards.',
+                release23OrderTitle: 'Level changes in version 2.3',
+                noRelease23OrderChanges: 'No level changes recorded for version 2.3 yet.',
+                release211: 'Version 2.211',
+                release211Date: 'Released 22/12/2026',
+                release211OrderTitle: 'Level order changes',
+                noRelease211OrderChanges: 'No level order changes recorded yet.',
+                nextRelease: 'Version 2.21',
+                nextReleaseDate: 'Released 23/11/2026',
+                changelogSectionAdded: 'Added a Changelog section to document releases and updates, including a dedicated section for level order changes sorted from highest to lowest placement. Added the Version 2.21 release date.',
+                changelogListSync: 'Updated the built-in demon list, converted WebP previews to PNG, placed preview assets beside the page for GitHub Pages, and migrated saved preview paths without losing level data.',
+                changelogOrderTitle: 'Level order changes',
+                changelogAddedFormat: '{level} was added to Top {rank}, below {below} and above {above}.',
+                changelogMovedFormat: '{level} moved to Top {rank}, below {below} and above {above} (from Top {oldRank}).',
+                changelogTopOneFormat: '🏆 {level} was added to Top 1, taking the throne from {previousTop} after {days} days.',
+                changelogTopOnePending: '🏆 {level} was added to Top 1, taking the throne from {previousTop}; reign duration to be added.',
+                changelogRemovedFormat: '{level} was removed from Top {rank}.',
+                changelogTopBoundary: 'the top of the list',
+                changelogBottomBoundary: 'the bottom of the list',
+                noLevelOrderChanges: 'No level order changes recorded yet.',
+                changelogSaveFailed: 'The level change was saved, but its changelog entry could not be saved in this browser.',
+                currentRelease: 'Version 2.2',
+                releaseDate: 'Released 9/11/2026',
+                changelogChanges: 'Changes',
+                changelogDesign: '🪄 A better new list design',
+                changelogDarkTheme: 'A new dark color theme for the list.',
+                changelogTopOneRed: 'The Top 1 level now has a red-themed page.',
+                changelogLanguages: 'The list is now available in Spanish and English.',
+                changelogPlayerPoints: '✨ A new player points leaderboard ✨',
+                changelogEarnPoints: 'Players earn points on the Records List for every level they beat.',
+                changelogVerificationBonus: 'Verifying a level earns the Verifier an extra 50-point bonus.',
+                changelogInGameDifficulty: '⭐ Level descriptions now show the in-game difficulty ⭐',
+                changelogUnratedEstimate: 'For unrated levels, an approximate difficulty determined by participants is shown.',
+                changelogRobtopEstimate: 'RobTop levels also show an approximate difficulty determined by participants.',
+                changelogAlwaysAvailable: 'THE RECONQUISTA LIST IS NOW AVAILABLE ANYTIME!',
+                changelogOfficialPage: 'The list now has an official Google page available 24/7, viewable on both mobile phones and computers.',
+                changelogRankings: 'Level and placement changes',
+                changelogNewTopOne: '🏆 ULTRA VIOLENCE took the throne from Bloudeleuste after 200 days.',
+                changelogNewVerifiedLevels: 'New verified levels have been added.',
+                addTitle: 'Add a demon', editTitle: 'Edit demon', emptyList: 'Your list is empty',
+                addToStart: 'Add a demon to get started.', verifierLimit: 'Only one Verifier is allowed per level.',
+                removeConfirmation: 'Remove “{title}” from the list?', saveFailed: 'Could not save this level.',
+                imageReadFailed: 'Could not read the selected image.', imageOpenFailed: 'That image file could not be opened.',
+                imageProcessingUnavailable: 'Image processing is unavailable in this browser.',
+                playerHistoryTitle: '{name} — levels', historyCompletion: '100%', historyVerifier: '100% + Verificador',
+                completedLevels: 'Completed levels', backToRecords: '← Back to Records'
+            },
+            es: {
+                demonList: 'Lista de Demonios', records: 'Récords', changelog: 'Novedades', changeLanguage: 'Cambiar idioma',
+                pageName: 'Lista de Demonios Reconquista', savedLocally: '• Tus cambios se guardan en este navegador',
+                demonRankings: 'CLASIFICACIÓN DE DEMONIOS', searchPlaceholder: 'Buscar niveles o creadores…', searchDemons: 'Buscar demonios',
+                enableEditing: 'Activar edición', finishEditing: 'Terminar edición', addDemon: '＋ Añadir demonio',
+                ownerCodeTitle: 'Acceso del dueño', ownerCodeLabel: 'Código del dueño', unlockEditing: 'Desbloquear edición',
+                incorrectOwnerCode: 'Código incorrecto. La edición sigue bloqueada.',
+                levelName: 'Nombre del nivel', creator: 'Creador', publisher: 'Publicador', minimumRequirement: 'Requisito mínimo',
+                difficulty: 'Dificultad', easyDemon: 'Demonio fácil', mediumDemon: 'Demonio medio', hardDemon: 'Demonio difícil',
+                insaneDemon: 'Demonio insano', extremeDemon: 'Demonio extremo', notRated: 'Sin clasificar', robtopDemon: 'Demonio de RobTop',
+                selectEstimate: 'Selecciona una estimación (opcional)', estimatedDifficulty: 'Dificultad estimada',
+                robtopEstimatedDifficulty: 'Dificultad estimada de RobTop', placement: 'Posición en la lista',
+                pointsAwarded: 'Puntos otorgados automáticamente:', previewPath: 'Ruta o URL de la imagen de vista previa',
+                uploadPreview: 'O sube una imagen de vista previa', youtubeUrl: 'URL de inserción de YouTube', addRecord: '＋ Añadir récord',
+                recordRoleHint: 'Para cada jugador, elige si es verificador o completador.',
+                editorStorageHint: 'Los cambios solo se guardan en este navegador. Sube una imagen o introduce su ruta/URL.',
+                cancel: 'Cancelar', saveLevel: 'Guardar nivel', closeEditor: 'Cerrar editor',
+                editingEnabled: 'La edición está activada en este dispositivo', savedInBrowser: 'Guardado en este navegador',
+                saveUnavailable: 'No se pudo guardar (almacenamiento del navegador no disponible)', points: 'Puntos', verifier: 'Verificador',
+                completer: 'Completador', playerName: 'Nombre del jugador', recordRole: 'Rol del récord', removeRecord: 'Eliminar récord',
+                levelCount: '{count} NIVELES', by: 'Por', edit: 'Editar', delete: 'Eliminar',
+                noSearchMatches: 'Ningún demonio coincide con la búsqueda.', noRecords: 'Aún no hay récords registrados',
+                createdBy: 'Creado por', publishedBy: 'Publicado por', topDemon: 'DEMONIO #1',
+                previewOf: 'Vista previa de', previewUnavailable: 'Vista previa no disponible',
+                addPreviewHint: 'Añade una imagen de vista previa al editar este nivel.', levelDetails: 'Detalles del nivel',
+                recordsTitle: 'Récords', difficultyLabel: 'Dificultad', requirementLabel: 'Requisito mínimo',
+                pointsLabel: 'Puntos', playerRecords: 'Récords de jugadores',
+                currentPosition: 'Posición actual', listStatus: 'Estado en la lista', topOneBadge: 'TOP 1',
+                topTenBadge: 'TOP 10', topThirtyBadge: 'TOP 30', top30Status: 'Top 30',
+                demonStatistics: 'Estadísticas del demonio', registeredRecords: 'Récords registrados',
+                registeredVerifications: 'Verificaciones', registeredCompletions: 'Completaciones',
+                levelPoints: 'Puntos otorgados', verifierTitle: 'Verificador', completersTitle: 'Completadores',
+                noDemonRecords: 'Aún no hay récords registrados para este nivel.',
+                noVerifierRecord: 'No hay verificador registrado.',
+                noCompletionRecords: 'No hay completaciones al 100% registradas.',
+                openPlayerProfile: 'Abrir el perfil de {name}',
+                placementHistory: 'Historial de posiciones',
+                placementMovedUp: 'Subió del puesto #{from} al #{to}',
+                placementMovedDown: 'Bajó del puesto #{from} al #{to}',
+                placementStayed: 'Se mantuvo en el puesto #{rank}',
+                placementAdded: 'Añadido a la lista en el puesto #{rank}',
+                placementRemoved: 'Eliminado de la lista desde el puesto #{rank}',
+                placementTopOne: 'Llegó al Top 1, reemplazando a {previousTop}',
+                placementTopOneDays: 'Llegó al Top 1, reemplazando a {previousTop} después de {days} días',
+                historyVersion: 'Versión {version}',
+                recordsIntro: 'Puntos de jugadores por completar niveles y verificarlos.',
+                scoringRules: 'Reglas de puntuación',
+                scoringDescription: 'El Top 1 otorga 1500 puntos y el Top 2 otorga 1400. Del Top 3 al Top 28, los puntos disminuyen 50 por posición, hasta llegar a 100 en el Top 28; el Top 29 y el Top 30 también otorgan 100. Los verificadores reciben una bonificación de 50 puntos en niveles del Top 30. Los niveles fuera del Top 30 pasan a ser Legacy y no otorgan puntos.',
+                leaderboardPodium: 'Podio de los 3 mejores', leaderboardRankings: 'Resto de la clasificación',
+                firstPlace: '1.er puesto', secondPlace: '2.º puesto', thirdPlace: '3.er puesto',
+                totalRankedPlayers: 'Jugadores en la clasificación', totalCompletions: 'Completaciones al 100%',
+                totalVerifications: 'Verificaciones totales', totalPlayerPoints: 'Puntos totales obtenidos',
+                legacyLevel: 'LEGACY',
+                legacyLevelUpdate: 'Todo nivel que salga del Top 30 pasa a ser un nivel Legacy y deja de otorgar puntos.',
+                pointsScaleUpdate: 'Se actualizó la puntuación: el Top 1 otorga 1500 puntos, el Top 2 otorga 1400 y cada posición por debajo del Top 2 pierde 50 puntos hasta el Top 28; del Top 28 al 30 se otorgan 100 puntos.',
+                difficultyDataUpdate: 'Se guardó en la lista integrada la dificultad de todos los niveles, incluidas las estimaciones de los dos niveles de RobTop.',
+                requirementDataUpdate: 'Se estableció el requisito mínimo de completar el 100% para todos los niveles.',
+                rank: 'Posición', player: 'Jugador', completions: 'Completados al 100%', verifications: 'Verificaciones',
+                noPlayerRecords: 'Aún no se han añadido récords de jugadores.',
+                changelogTitle: 'Novedades',
+                changelogIntro: '¡Actualización gigante! ¡Versión 2.2 de la Reconquista List!',
+                release23: 'Versión 2.3',
+                release23Status: 'En desarrollo',
+                bigUpdate: 'GRAN ACTUALIZACIÓN',
+                playerProfilesUpdate: 'Se añadieron perfiles interactivos en la sección de Récords, con los niveles completados de cada jugador, sus imágenes y detalles de récord.',
+                demonProfilesRedesignUpdate: 'Se rediseñaron las páginas individuales de los demonios con una vista previa más grande, insignias de posición y dificultad, información y estadísticas, récords organizados por verificador y completadores, e historial de posiciones disponible.',
+                topOneRedThemeUpdate: 'Se aplicó un tema rojo a todo el perfil del demonio Top 1, incluidos el marco de la vista previa, las tarjetas de información y estadísticas, los récords y el historial de posiciones.',
+                legacyProfileThemeUpdate: 'Se aplicó un tema gris plateado a los perfiles de demonios Legacy, incluidos el marco de la vista previa, las tarjetas de información y estadísticas, los récords y el historial de posiciones.',
+                recordsLeaderboardUpdate: 'Se rediseñó la clasificación principal de Récords con un podio para los tres primeros, estadísticas y tarjetas de jugadores adaptables.',
+                release23OrderTitle: 'Cambios de niveles en la versión 2.3',
+                noRelease23OrderChanges: 'Aún no se han registrado cambios de niveles para la versión 2.3.',
+                release211: 'Versión 2.211',
+                release211Date: 'Publicado el 22/12/2026',
+                release211OrderTitle: 'Cambios en el orden de los niveles',
+                noRelease211OrderChanges: 'Aún no se han registrado cambios en el orden de los niveles.',
+                nextRelease: 'Versión 2.21',
+                nextReleaseDate: 'Publicado el 23/11/2026',
+                changelogSectionAdded: 'Se añadió una sección de novedades para documentar versiones y actualizaciones, incluida una sección dedicada a los cambios en el orden de los niveles, ordenados de mayor a menor posición. Se añadió la fecha de lanzamiento de la versión 2.21.',
+                changelogListSync: 'Se actualizó la lista de demonios integrada, se convirtieron las vistas previas WebP a PNG, se colocaron junto a la página para GitHub Pages y se migraron las rutas guardadas sin perder los datos de los niveles.',
+                changelogOrderTitle: 'Cambios en el orden de los niveles',
+                changelogAddedFormat: '{level} se añadió al Top {rank}, por debajo de {below} y por encima de {above}.',
+                changelogMovedFormat: '{level} se movió al Top {rank}, por debajo de {below} y por encima de {above} (desde el Top {oldRank}).',
+                changelogTopOneFormat: '🏆 {level} se añadió al Top 1 y tomó el trono de {previousTop} después de {days} días.',
+                changelogTopOnePending: '🏆 {level} se añadió al Top 1 y tomó el trono de {previousTop}; se añadirá la duración de su reinado.',
+                changelogRemovedFormat: '{level} se eliminó del Top {rank}.',
+                changelogTopBoundary: 'el inicio de la lista',
+                changelogBottomBoundary: 'el final de la lista',
+                noLevelOrderChanges: 'Aún no se han registrado cambios en el orden de los niveles.',
+                changelogSaveFailed: 'El cambio del nivel se guardó, pero no se pudo guardar su entrada en las novedades de este navegador.',
+                currentRelease: 'Versión 2.2',
+                releaseDate: 'Publicado el 9/11/2026',
+                changelogChanges: 'Cambios',
+                changelogDesign: '🪄 Nuevo y mejor diseño de la lista',
+                changelogDarkTheme: 'Nuevo tema oscuro para la lista.',
+                changelogTopOneRed: 'El nivel Top 1 ahora tiene una página de color rojo.',
+                changelogLanguages: 'La lista ahora está disponible en español e inglés.',
+                changelogPlayerPoints: '✨ ¡Nueva lista de puntuación de los jugadores! ✨',
+                changelogEarnPoints: 'Por cada nivel superado de la lista, el jugador ganará puntos para la Lista de Récords.',
+                changelogVerificationBonus: 'Por cada nivel verificado, se suma un bonus de 50 puntos al verificador.',
+                changelogInGameDifficulty: '⭐ Ahora en la descripción de los niveles se puede ver su dificultad en el juego ⭐',
+                changelogUnratedEstimate: 'Si un nivel no tiene rate, se muestra una dificultad aproximada determinada por los participantes.',
+                changelogRobtopEstimate: 'En los niveles de RobTop también se muestra una dificultad aproximada determinada por los participantes.',
+                changelogAlwaysAvailable: '¡AHORA LA RECONQUISTA LIST ESTÁ DISPONIBLE CUANDO QUIERAS!',
+                changelogOfficialPage: 'La lista ahora tiene una página oficial en Google disponible las 24 horas, que se puede consultar tanto en celular como en computadora.',
+                changelogRankings: 'Cambios en los niveles y las posiciones',
+                changelogNewTopOne: '🏆 ULTRA VIOLENCE tomó el trono de Bloudeleuste después de 200 días.',
+                changelogNewVerifiedLevels: 'Se han añadido nuevos niveles verificados.',
+                addTitle: 'Añadir demonio', editTitle: 'Editar demonio', emptyList: 'La lista está vacía',
+                addToStart: 'Añade un demonio para comenzar.', verifierLimit: 'Solo se permite un verificador por nivel.',
+                removeConfirmation: '¿Eliminar «{title}» de la lista?', saveFailed: 'No se pudo guardar este nivel.',
+                imageReadFailed: 'No se pudo leer la imagen seleccionada.', imageOpenFailed: 'No se pudo abrir ese archivo de imagen.',
+                imageProcessingUnavailable: 'El procesamiento de imágenes no está disponible en este navegador.',
+                playerHistoryTitle: '{name} — niveles', historyCompletion: '100%', historyVerifier: '100% + Verificador',
+                completedLevels: 'Niveles completados', backToRecords: '← Volver a Récords'
+            }
+        };
+        let currentLanguage = 'en';
+        const listContainer = document.getElementById('demon-list');
+        const contentPanel = document.getElementById('content-panel');
+        const sidebar = document.querySelector('.sidebar');
+        const navLinks = document.querySelector('.nav-links');
+        const searchInput = document.getElementById('list-search');
+        const countLabel = document.getElementById('list-count');
+        const adminToggle = document.getElementById('admin-toggle');
+        const addButton = document.getElementById('add-demon');
+        const adminStatus = document.getElementById('admin-status');
+        const editor = document.getElementById('demon-editor');
+        const editorForm = document.getElementById('editor-form');
+        const ownerCodeDialog = document.getElementById('owner-code-dialog');
+        const ownerCodeForm = document.getElementById('owner-code-form');
+        const ownerCodeInput = ownerCodeForm.elements.namedItem('ownerCode');
+        const ownerCodeError = document.getElementById('owner-code-error');
+        const languageToggle = document.getElementById('language-toggle');
+        const recordFields = document.getElementById('record-fields');
+        let leaderboardPlayers = new Map();
+        let activeProfileKey = null;
+        let adminMode = false;
+        let activeRank = '1';
+        let editingRank = null;
+        const ACTIVE_CHANGELOG_RELEASE = '2.3';
+        const historicalRelease211OrderChanges = [
+            { action: 'topOne', title: 'HeLL', rank: 1, previousTop: 'Paracosm Circles', days: 3 },
+            { action: 'moved', title: 'Paracosm Circles', rank: 3, above: 'Bloudeleuste', below: 'Ultra Violence', oldRank: 2 }
+        ];
+        const historicalRelease23OrderChanges = [
+            { action: 'topOne', title: 'Nine Circles', rank: 1, previousTop: 'HeLL', days: 32 },
+            { action: 'added', title: 'bims level', rank: 4, above: 'Paracosm Circles', below: 'Ultra Violence' }
+        ];
+        const historicalOrderChanges = [
+            { action: 'topOne', title: 'Paracosm Circles', rank: 1, previousTop: 'Ultra Violence', days: 14 },
+            { action: 'added', title: 'Thermodinamix', rank: 5, above: 'B', below: 'Sakupen Egg' },
+            { action: 'moved', title: 'X', rank: 7, above: 'Broken Roulette', below: 'Ultra Paracosm', oldRank: 9 },
+            { action: 'added', title: 'Bloudebafe', rank: 7, above: 'Death Moon', below: 'B' },
+            { action: 'added', title: 'GG', rank: 25, above: 'Blue Hell', below: 'Theory of everything 2' }
+        ];
+        let release211OrderChanges = historicalRelease211OrderChanges.slice();
+        let release23OrderChanges = historicalRelease23OrderChanges.slice();
+        let savedOrderChanges = [];
+        let orderChanges = historicalOrderChanges.slice();
+        try {
+            let savedData = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            const builtInDataMigrationComplete = localStorage.getItem(BUILT_IN_DATA_MIGRATION_KEY) === '1';
+            const recordDataMigrationComplete = localStorage.getItem(RECORD_DATA_MIGRATION_KEY) === '1';
+            if (!savedData) {
+                for (const storageKey of [PREVIOUS_STORAGE_KEY, LEGACY_STORAGE_KEY, OLDEST_STORAGE_KEY]) {
+                    const legacyData = JSON.parse(localStorage.getItem(storageKey));
+                    if (!legacyData || typeof legacyData !== 'object' || Array.isArray(legacyData)) continue;
+                    const builtInTitles = new Set(Object.values(demonsData).map(demon => demon.title));
+                    const legacyTitles = new Set(Object.values(legacyData)
+                        .filter(item => item && typeof item.title === 'string')
+                        .map(item => item.title));
+                    const includesCurrentLevels = [...builtInTitles].every(title => legacyTitles.has(title));
+                    if (includesCurrentLevels) {
+                        savedData = legacyData;
+                        break;
+                    }
+                    console.info(`Ignoring outdated saved demon list in ${storageKey} because it is missing levels from the current built-in list.`);
+                }
+            }
+            if (savedData && typeof savedData === 'object' && !Array.isArray(savedData)) {
+                const builtInDataByTitle = new Map(Object.values(demonsData).map(demon => [demon.title, demon]));
+                const restoredData = {};
+                Object.keys(savedData).forEach(key => {
+                    const item = savedData[key];
+                    if (item && typeof item.title === 'string' && typeof item.creator === 'string') {
+                        const savedImageUrl = String(item.imageUrl || '');
+                        const builtInDemon = builtInDataByTitle.get(item.title);
+                        const builtInImageUrl = builtInDemon?.imageUrl || '';
+                        const savedDifficulty = String(item.difficulty || '').trim();
+                        const builtInDifficulty = String(builtInDemon?.difficulty || '').trim();
+                        const savedRecords = Array.isArray(item.records)
+                            ? item.records.filter(record => record && typeof record.user === 'string').map(record => ({ user: record.user, proof: String(record.proof || '') }))
+                            : [];
+                        const records = savedRecords.slice();
+                        if (!recordDataMigrationComplete && builtInDemon && Array.isArray(builtInDemon.records)) {
+                            const recordKey = record => [
+                                record.user.trim().toLocaleLowerCase(),
+                                record.proof.trim().toLocaleLowerCase()
+                            ].join('\u0000');
+                            const existingRecords = new Set(savedRecords.map(recordKey));
+                            builtInDemon.records.forEach(record => {
+                                if (!record || typeof record.user !== 'string') return;
+                                const builtInRecord = { user: record.user, proof: String(record.proof || '') };
+                                const key = recordKey(builtInRecord);
+                                if (!builtInRecord.user.trim() || existingRecords.has(key)) return;
+                                records.push(builtInRecord);
+                                existingRecords.add(key);
+                            });
+                        }
+                        const normalizedSavedImageUrl = savedImageUrl
+                            .replace(/^images\//i, '')
+                            .replace(/\.webp$/i, '.png');
+                        const imageUrl = builtInImageUrl &&
+                            (builtInImageUrl.toLowerCase() === normalizedSavedImageUrl.toLowerCase() ||
+                                /^data:image\//i.test(savedImageUrl))
+                            ? builtInImageUrl
+                            : savedImageUrl;
+                        restoredData[key] = {
+                            title: item.title,
+                            creator: item.creator,
+                            publisher: String(item.publisher || ''),
+                            videoUrl: String(item.videoUrl || ''),
+                            imageUrl,
+                            requirement: String(item.requirement || builtInDemon?.requirement || '100%'),
+                            difficulty: !builtInDataMigrationComplete && savedDifficulty === 'Not Rated' && builtInDifficulty
+                                ? builtInDifficulty
+                                : savedDifficulty || builtInDifficulty || 'Not Rated',
+                            estimatedDifficulty: String(item.estimatedDifficulty || builtInDemon?.estimatedDifficulty || ''),
+                            points: Number(item.points) || 0,
+                            records
+                        };
+                    }
+                });
+                if (Object.keys(restoredData).length) {
+                    let storedOrderChanges = [];
+                    try {
+                        const parsedChanges = JSON.parse(localStorage.getItem(ORDER_CHANGE_STORAGE_KEY) || '[]');
+                        if (Array.isArray(parsedChanges)) storedOrderChanges = parsedChanges;
+                    } catch (error) {
+                        console.warn('Could not inspect saved level changes while restoring built-in levels.', error);
+                    }
+                    const latestLevelActions = new Map();
+                    storedOrderChanges.forEach(change => {
+                        if (change && typeof change.title === 'string' && ['added', 'removed'].includes(change.action)) {
+                            latestLevelActions.set(change.title, change.action);
+                        }
+                    });
+                    const previousBuiltInTitles = new Set(Object.values(previousBuiltInLevels).map(demon => demon.title));
+                    const builtInRanks = new Map(Object.values(demonsData).map((demon, index) => [demon.title, index]));
+                    const restoredTitles = new Set(Object.values(restoredData).map(demon => demon.title));
+                    const missingNewBuiltIns = Object.values(demonsData).filter(demon =>
+                        !previousBuiltInTitles.has(demon.title) &&
+                        !restoredTitles.has(demon.title) &&
+                        latestLevelActions.get(demon.title) !== 'removed'
+                    );
+                    if (missingNewBuiltIns.length) {
+                        const restoredEntries = Object.entries(restoredData)
+                            .sort(([firstRank], [secondRank]) => Number(firstRank) - Number(secondRank));
+                        const mergedEntries = [];
+                        const insertedTitles = new Set();
+                        restoredEntries.forEach(([, demon]) => {
+                            const restoredBuiltInRank = builtInRanks.get(demon.title);
+                            if (restoredBuiltInRank !== undefined) {
+                                missingNewBuiltIns.forEach(newDemon => {
+                                    if (!insertedTitles.has(newDemon.title) && builtInRanks.get(newDemon.title) < restoredBuiltInRank) {
+                                        mergedEntries.push(newDemon);
+                                        insertedTitles.add(newDemon.title);
+                                    }
+                                });
+                            }
+                            mergedEntries.push(demon);
+                        });
+                        missingNewBuiltIns.forEach(newDemon => {
+                            if (!insertedTitles.has(newDemon.title)) mergedEntries.push(newDemon);
+                        });
+                        demonsData = Object.fromEntries(mergedEntries.map((demon, index) => [String(index + 1), demon]));
+                    } else {
+                        demonsData = restoredData;
+                    }
+                }
+                else console.warn('The saved demon list contains no valid levels. Using the built-in list.');
+            }
+        } catch (error) {
+            console.warn('Could not load the saved demon list.', error);
+        }
+        try {
+            const storedChanges = JSON.parse(localStorage.getItem(ORDER_CHANGE_STORAGE_KEY) || '[]');
+            if (Array.isArray(storedChanges)) {
+                savedOrderChanges = storedChanges.filter(change =>
+                    change && ['added', 'moved', 'removed', 'topOne'].includes(change.action) &&
+                    typeof change.title === 'string' && Number.isInteger(change.rank) &&
+                    (change.action === 'topOne'
+                        ? typeof change.previousTop === 'string' && (change.days === null || Number.isInteger(change.days))
+                        : typeof change.above === 'string' && typeof change.below === 'string')
+                );
+                const changeKey = change => [change.action, change.title, change.rank, change.previousTop || '', change.days ?? '', change.oldRank ?? '', change.above || '', change.below || ''].join('\u0000');
+                const release211Keys = new Set(release211OrderChanges.map(changeKey));
+                const matchesRelease211Change = change => release211OrderChanges.some(releaseChange => {
+                        if (releaseChange.action !== change.action || releaseChange.title !== change.title) return false;
+                        if (change.action === 'topOne') return releaseChange.previousTop === change.previousTop;
+                        return releaseChange.rank === change.rank &&
+                            releaseChange.oldRank === change.oldRank &&
+                            releaseChange.above === change.above &&
+                            releaseChange.below === change.below;
+                    });
+                const matchesRelease23Change = change => release23OrderChanges.some(releaseChange => {
+                    if (releaseChange.action !== change.action || releaseChange.title !== change.title) return false;
+                    if (change.action === 'topOne') return releaseChange.previousTop === change.previousTop;
+                    return releaseChange.rank === change.rank &&
+                        releaseChange.oldRank === change.oldRank &&
+                        releaseChange.above === change.above &&
+                        releaseChange.below === change.below;
+                });
+                const isRelease211Change = change => change.release === '2.211' ||
+                    release211Keys.has(changeKey(change)) || matchesRelease211Change(change);
+                const knownChanges = new Set(orderChanges.map(changeKey));
+                const knownRelease211Changes = new Set(release211OrderChanges.map(changeKey));
+                const knownRelease23Changes = new Set(release23OrderChanges.map(changeKey));
+                savedOrderChanges.forEach(change => {
+                    const key = changeKey(change);
+                    if (change.release === ACTIVE_CHANGELOG_RELEASE) {
+                        if (!matchesRelease23Change(change) && !knownRelease23Changes.has(key)) {
+                            release23OrderChanges.push(change);
+                            knownRelease23Changes.add(key);
+                        }
+                    } else if (isRelease211Change(change)) {
+                        if (!matchesRelease211Change(change) && !knownRelease211Changes.has(key)) {
+                            release211OrderChanges.push(change);
+                            knownRelease211Changes.add(key);
+                        }
+                    } else if (!knownChanges.has(key)) {
+                        orderChanges.push(change);
+                        knownChanges.add(key);
+                    }
+                });
+            }
+        } catch (error) {
+            console.warn('Could not load the saved level order changes.', error);
+        }
+
+        function t(key, values = {}) {
+            const template = translations[currentLanguage][key] || translations.en[key] || key;
+            return template.replace(/\{(\w+)\}/g, (match, name) => String(values[name] ?? match));
+        }
+
+        function applyTranslations() {
+            document.documentElement.lang = currentLanguage;
+            document.title = currentLanguage === 'es' ? 'Lista Reconquista - Geometry Dash' : 'Reconquista List - Geometry Dash';
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                element.textContent = t(element.dataset.i18n);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                element.placeholder = t(element.dataset.i18nPlaceholder);
+            });
+            document.querySelectorAll('[data-i18n-aria-label]').forEach(element => {
+                element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
+            });
+            languageToggle.textContent = currentLanguage === 'en' ? 'Español' : 'English';
+            languageToggle.setAttribute('aria-label', t('changeLanguage'));
+            adminToggle.textContent = t(adminMode ? 'finishEditing' : 'enableEditing');
+            adminStatus.textContent = adminMode ? t('editingEnabled') : '';
+
+            if (editor.open) {
+                document.getElementById('editor-title').textContent = t(editingRank ? 'editTitle' : 'addTitle');
+                updateEstimatedDifficultyVisibility();
+            }
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+        }
+
+        function recordRoleLabel(record) {
+            return String(record.proof || '').toLocaleLowerCase().includes('verif') ? t('verifier') : '100%';
+        }
+
+        function isVerifierRecord(record) {
+            return String(record.proof || '').toLocaleLowerCase().includes('verif');
+        }
+
+        function difficultyLabel(difficulty) {
+            const keys = {
+                'Easy Demon': 'easyDemon',
+                'Medium Demon': 'mediumDemon',
+                'Hard Demon': 'hardDemon',
+                'Insane Demon': 'insaneDemon',
+                'Extreme Demon': 'extremeDemon',
+                'Not Rated': 'notRated',
+                'RobTop Demon': 'robtopDemon'
+            };
+            return t(keys[difficulty] || 'notRated');
+        }
+
+        function safeMediaUrl(value) {
+            const rawValue = String(value || '').trim();
+            if (!rawValue) return '';
+            if (/^data:image\/(png|jpeg|webp|gif);base64,/i.test(rawValue)) return rawValue;
+            try {
+                const url = new URL(rawValue, location.href);
+                return ['http:', 'https:', 'file:'].includes(url.protocol) ? url.href : '';
+            } catch {
+                return '';
+            }
+        }
+
+        function rankedEntries() {
+            return Object.entries(demonsData).sort(([firstRank], [secondRank]) => Number(firstRank) - Number(secondRank));
+        }
+
+        function pointsForPlacement(placement) {
+            if (placement > 30) return 0;
+            if (placement === 1) return 1500;
+            return Math.max(100, 1400 - (placement - 2) * 50);
+        }
+
+        function renumberEntries(entries) {
+            Object.keys(demonsData).forEach(key => delete demonsData[key]);
+            entries.forEach(([, demon], index) => {
+                demon.points = pointsForPlacement(index + 1);
+                demonsData[String(index + 1)] = demon;
+            });
+        }
+
+        function recordOrderChange(change) {
+            const releaseChange = { ...change, release: ACTIVE_CHANGELOG_RELEASE };
+            const updatedChanges = [...savedOrderChanges, releaseChange];
+            try {
+                localStorage.setItem(ORDER_CHANGE_STORAGE_KEY, JSON.stringify(updatedChanges));
+                savedOrderChanges = updatedChanges;
+                release23OrderChanges.push(releaseChange);
+            } catch (error) {
+                console.warn('Could not save the level order change to the changelog.', error);
+                adminStatus.textContent = t('changelogSaveFailed');
+            }
+        }
+
+        function orderNeighbors(entries, index) {
+            return {
+                above: entries[index + 1]?.[1].title || t('changelogBottomBoundary'),
+                below: entries[index - 1]?.[1].title || t('changelogTopBoundary')
+            };
+        }
+
+        function placementHistoryFor(title) {
+            const changes = [
+                ...orderChanges.map(change => ({ ...change, historyVersion: change.release || '2.21' })),
+                ...release211OrderChanges.map(change => ({ ...change, historyVersion: change.release || '2.211' })),
+                ...release23OrderChanges.map(change => ({ ...change, historyVersion: change.release || '2.3' }))
+            ];
+            const seen = new Set();
+            return changes.filter(change => {
+                if (change.title !== title) return false;
+                const key = [
+                    change.action, change.title, change.rank, change.oldRank ?? '',
+                    change.previousTop || '', change.days ?? '', change.above || '', change.below || ''
+                ].join('\u0000');
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+        }
+
+        function placementHistoryPresentation(change) {
+            if (change.action === 'topOne') {
+                return {
+                    direction: 'up',
+                    icon: '↑',
+                    description: Number.isInteger(change.days)
+                        ? t('placementTopOneDays', { previousTop: change.previousTop, days: change.days })
+                        : t('placementTopOne', { previousTop: change.previousTop })
+                };
+            }
+            if (change.action === 'moved' && Number.isInteger(change.oldRank)) {
+                if (change.rank < change.oldRank) {
+                    return { direction: 'up', icon: '↑', description: t('placementMovedUp', { from: change.oldRank, to: change.rank }) };
+                }
+                if (change.rank > change.oldRank) {
+                    return { direction: 'down', icon: '↓', description: t('placementMovedDown', { from: change.oldRank, to: change.rank }) };
+                }
+                return { direction: 'same', icon: '↔', description: t('placementStayed', { rank: change.rank }) };
+            }
+            if (change.action === 'added') {
+                return { direction: 'added', icon: '+', description: t('placementAdded', { rank: change.rank }) };
+            }
+            if (change.action === 'removed') {
+                return { direction: 'removed', icon: '−', description: t('placementRemoved', { rank: change.rank }) };
+            }
+            return null;
+        }
+
+        function compressImage(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error(t('imageReadFailed')));
+                reader.onload = () => {
+                    const image = new Image();
+                    image.onerror = () => reject(new Error(t('imageOpenFailed')));
+                    image.onload = () => {
+                        const maxSize = 1400;
+                        const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                        const context = canvas.getContext('2d');
+                        if (!context) return reject(new Error(t('imageProcessingUnavailable')));
+                        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/png'));
+                    };
+                    image.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function addRecordField(record = {}) {
+            const row = document.createElement('div');
+            const roleText = String(record.proof || '').toLocaleLowerCase();
+            const role = roleText.includes('verif') ? 'Verifier' : 'Completer';
+            row.className = 'record-editor-row';
+            row.innerHTML = `
+                <input name="recordUser" maxlength="80" aria-label="${escapeHTML(t('playerName'))}" placeholder="${escapeHTML(t('playerName'))}" data-i18n-placeholder="playerName" data-i18n-aria-label="playerName" value="${escapeHTML(record.user || '')}">
+                <select name="recordRole" aria-label="${escapeHTML(t('recordRole'))}" data-i18n-aria-label="recordRole">
+                    <option value="100%" data-i18n="completer" ${role === 'Completer' ? 'selected' : ''}>${escapeHTML(t('completer'))}</option>
+                    <option value="Verificador" data-i18n="verifier" ${role === 'Verifier' ? 'selected' : ''}>${escapeHTML(t('verifier'))}</option>
+                </select>
+                <button class="button remove-record" type="button" aria-label="${escapeHTML(t('removeRecord'))}" data-i18n-aria-label="removeRecord">×</button>
+            `;
+            recordFields.appendChild(row);
+            updateVerifierChoices();
+        }
+
+        function updateVerifierChoices() {
+            const rows = [...recordFields.querySelectorAll('.record-editor-row')];
+            const verifierRow = rows.find(row => row.querySelector('[name="recordRole"]').value === 'Verificador');
+            rows.forEach(row => {
+                const roleSelect = row.querySelector('[name="recordRole"]');
+                const verifierOption = roleSelect.querySelector('option[value="Verificador"]');
+                if (verifierRow && row !== verifierRow && roleSelect.value === 'Verificador') roleSelect.value = '100%';
+                verifierOption.disabled = Boolean(verifierRow && row !== verifierRow);
+            });
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(demonsData));
+                localStorage.setItem(BUILT_IN_DATA_MIGRATION_KEY, '1');
+                localStorage.setItem(RECORD_DATA_MIGRATION_KEY, '1');
+                adminStatus.textContent = t('savedInBrowser');
+            } catch (error) {
+                adminStatus.textContent = t('saveUnavailable');
+            }
+        }
+
+        function renderList() {
+            const query = searchInput.value.trim().toLocaleLowerCase();
+            const entries = rankedEntries();
+            countLabel.textContent = t('levelCount', { count: entries.length });
+            listContainer.innerHTML = '';
+
+            let visibleCount = 0;
+            entries.forEach(([rank, demon], index) => {
+                const matches = `${demon.title} ${demon.creator} ${demon.publisher}`.toLocaleLowerCase().includes(query);
+                if (!matches) return;
+                visibleCount++;
+
+                const item = document.createElement('div');
+                item.className = `list-item ${index === 0 ? 'top-one' : ''} ${index + 1 > 30 ? 'legacy' : ''} ${rank === activeRank ? 'active' : ''}`;
+                item.dataset.rank = rank;
+                item.innerHTML = `
+                    <div class="rank">#${index + 1}</div>
+                    <div class="level-meta"><h3><span class="level-title">${escapeHTML(demon.title)}</span></h3><p>${t('by')} ${escapeHTML(demon.creator)}</p></div>
+                    ${index + 1 > 30 ? `<span class="legacy-badge">${escapeHTML(t('legacyLevel'))}</span>` : ''}
+                    ${adminMode ? `<div class="row-actions"><button class="row-action" type="button" data-action="edit" aria-label="${escapeHTML(t('edit'))} ${escapeHTML(demon.title)}">${escapeHTML(t('edit'))}</button><button class="row-action delete" type="button" data-action="delete" aria-label="${escapeHTML(t('delete'))} ${escapeHTML(demon.title)}">×</button></div>` : ''}
+                `;
+                listContainer.appendChild(item);
+            });
+
+            if (!visibleCount) listContainer.innerHTML = `<p class="empty-list">${escapeHTML(t('noSearchMatches'))}</p>`;
+            if (!demonsData[activeRank] && entries.length) activeRank = entries[0][0];
+        }
+
+        function selectLevel(rank) {
+            const demon = demonsData[rank];
+            if (!demon) return;
+            activeRank = rank;
+            const entries = rankedEntries();
+            const displayRank = entries.findIndex(([entryRank]) => entryRank === rank) + 1;
+            contentPanel.classList.toggle('top-one-background', displayRank === 1);
+            contentPanel.classList.toggle('legacy-background', displayRank > 30);
+            renderList();
+
+            const difficulty = demon.difficulty || 'Not Rated';
+            const difficultyClasses = {
+                'Easy Demon': 'easy-demon',
+                'Medium Demon': 'medium-demon',
+                'Hard Demon': 'hard-demon',
+                'Insane Demon': 'insane-demon',
+                'Extreme Demon': 'extreme-demon',
+                'RobTop Demon': 'robtop-demon',
+                'Not Rated': 'not-rated'
+            };
+            const difficultyClass = difficultyClasses[difficulty] || 'not-rated';
+            const tier = displayRank === 1 ? 'top-one' : displayRank <= 10 ? 'top-ten' : displayRank <= 30 ? 'top-thirty' : 'legacy';
+            const tierLabel = displayRank === 1 ? t('topOneBadge')
+                : displayRank <= 10 ? t('topTenBadge')
+                    : displayRank <= 30 ? t('topThirtyBadge')
+                        : t('legacyLevel');
+            const points = pointsForPlacement(displayRank);
+            const listStatus = displayRank > 30 ? t('legacyLevel') : t('top30Status');
+            const estimatedDifficulty = String(demon.estimatedDifficulty || '').trim();
+            const requirement = String(demon.requirement || '').trim();
+            const records = (Array.isArray(demon.records) ? demon.records : [])
+                .filter(record => record && String(record.user || '').trim());
+            const verifiers = records.filter(isVerifierRecord);
+            const completers = records.filter(record => !isVerifierRecord(record));
+            const infoItems = [
+                { label: t('creator'), value: demon.creator },
+                { label: t('publisher'), value: demon.publisher },
+                { label: t('difficultyLabel'), value: difficultyLabel(difficulty), className: `difficulty-${difficultyClass}` },
+                ...(estimatedDifficulty ? [{ label: t('estimatedDifficulty'), value: difficultyLabel(estimatedDifficulty) }] : []),
+                ...(requirement ? [{ label: t('requirementLabel'), value: requirement }] : []),
+                { label: t('levelPoints'), value: displayRank > 30 ? t('legacyLevel') : `${points} ${t('points')}` },
+                { label: t('listStatus'), value: listStatus }
+            ].filter(item => String(item.value || '').trim());
+            const infoCards = infoItems.map(item => `
+                <article class="demon-info-card ${item.className || ''}">
+                    <span class="demon-info-label">${escapeHTML(item.label)}</span>
+                    <strong class="demon-info-value">${escapeHTML(item.value)}</strong>
+                </article>
+            `).join('');
+            const renderRecordGroup = (groupRecords, isVerifier) => {
+                const title = isVerifier ? t('verifierTitle') : t('completersTitle');
+                const emptyText = isVerifier ? t('noVerifierRecord') : t('noCompletionRecords');
+                const recordCards = groupRecords.map(record => {
+                    const playerName = String(record.user || '').trim();
+                    const earnedPoints = points + (isVerifier && points > 0 ? 50 : 0);
+                    return `
+                        <li class="demon-record-card">
+                            <button class="demon-record-player" type="button" data-player-key="${escapeHTML(playerName.toLocaleLowerCase())}" aria-label="${escapeHTML(t('openPlayerProfile', { name: playerName }))}">${escapeHTML(playerName)}</button>
+                            ${earnedPoints > 0 ? `<span class="demon-record-points">+${earnedPoints} ${escapeHTML(t('points'))}</span>` : ''}
+                        </li>
+                    `;
+                }).join('');
+                return `
+                    <section class="demon-record-group ${isVerifier ? 'verifier-group' : 'completer-group'}">
+                        <h4><span>${escapeHTML(title)}</span><span class="demon-record-count">${groupRecords.length}</span></h4>
+                        ${groupRecords.length ? `<ul class="demon-record-list">${recordCards}</ul>` : `<p class="demon-record-empty">${escapeHTML(emptyText)}</p>`}
+                    </section>
+                `;
+            };
+            const statistics = [
+                { label: t('registeredRecords'), value: records.length },
+                { label: t('registeredVerifications'), value: verifiers.length },
+                { label: t('registeredCompletions'), value: completers.length },
+                { label: t('levelPoints'), value: displayRank > 30 ? t('legacyLevel') : `${points} ${t('points')}` },
+                { label: t('currentPosition'), value: `#${displayRank}` }
+            ];
+            const statisticsCards = statistics.map(item => `
+                <article class="demon-stat-card">
+                    <span class="demon-stat-label">${escapeHTML(item.label)}</span>
+                    <strong class="demon-stat-value">${escapeHTML(item.value)}</strong>
+                </article>
+            `).join('');
+            const historyEvents = placementHistoryFor(demon.title).map(change => {
+                const presentation = placementHistoryPresentation(change);
+                if (!presentation) return '';
+                return `
+                    <li class="placement-history-item">
+                        <span class="placement-history-arrow ${presentation.direction}" aria-hidden="true">${presentation.icon}</span>
+                        <span class="placement-history-description">${escapeHTML(presentation.description)}</span>
+                        <span class="placement-history-release">${escapeHTML(t('historyVersion', { version: change.historyVersion }))}</span>
+                    </li>
+                `;
+            }).join('');
+            const imageUrl = safeMediaUrl(demon.imageUrl);
+            const rawImageUrl = String(demon.imageUrl || '');
+            const fallbackImageUrl = /^images\//i.test(rawImageUrl)
+                ? safeMediaUrl(rawImageUrl.slice('images/'.length))
+                : '';
+            const profileTierClass = displayRank === 1 ? 'top-one-profile' : displayRank > 30 ? 'legacy-profile' : '';
+
+            contentPanel.innerHTML = `
+                <main class="demon-profile ${profileTierClass}" aria-labelledby="demon-profile-title">
+                    <section class="demon-hero" aria-label="${escapeHTML(t('currentPosition'))} ${displayRank}">
+                        <div class="demon-hero-content">
+                            <span class="demon-eyebrow">${escapeHTML(t('demonRankings'))}</span>
+                            <div class="demon-position"><strong class="demon-position-number">#${displayRank}</strong></div>
+                            <h2 class="demon-profile-title" id="demon-profile-title">${escapeHTML(demon.title)}</h2>
+                            <div class="demon-profile-badges">
+                                <span class="demon-tier-badge ${tier}">${escapeHTML(tierLabel)}</span>
+                                <span class="demon-status-badge ${displayRank > 30 ? 'legacy' : ''}">${escapeHTML(listStatus)}</span>
+                            </div>
+                            <span class="demon-difficulty-badge difficulty-${difficultyClass}"><span class="difficulty-indicator" aria-hidden="true"></span>${escapeHTML(difficultyLabel(difficulty))}</span>
+                        </div>
+                        <div class="demon-hero-preview">
+                            ${imageUrl ? `<img src="${escapeHTML(imageUrl)}" data-fallback-src="${escapeHTML(fallbackImageUrl)}" alt="${escapeHTML(t('previewOf'))} ${escapeHTML(demon.title)}"><div class="image-placeholder" hidden>${escapeHTML(t('previewUnavailable'))}</div>` : `<div class="image-placeholder">${escapeHTML(t('addPreviewHint'))}</div>`}
+                        </div>
+                    </section>
+                    <section class="demon-section" aria-labelledby="level-information-title">
+                        <div class="demon-section-heading"><h3 id="level-information-title">${escapeHTML(t('levelDetails'))}</h3></div>
+                        <div class="demon-info-grid">${infoCards}</div>
+                    </section>
+                    <section class="demon-section" aria-labelledby="demon-statistics-title">
+                        <div class="demon-section-heading"><h3 id="demon-statistics-title">${escapeHTML(t('demonStatistics'))}</h3></div>
+                        <div class="demon-stat-grid">${statisticsCards}</div>
+                    </section>
+                    <section class="demon-section" aria-labelledby="demon-records-title">
+                        <div class="demon-section-heading"><h3 id="demon-records-title">${escapeHTML(t('recordsTitle'))}</h3><span class="demon-section-kicker">${records.length} ${escapeHTML(t('registeredRecords'))}</span></div>
+                        ${records.length
+                            ? `<div class="demon-record-groups">${renderRecordGroup(verifiers, true)}${renderRecordGroup(completers, false)}</div>`
+                            : `<div class="demon-empty-state">${escapeHTML(t('noDemonRecords'))}</div>`}
+                    </section>
+                    ${historyEvents ? `<section class="demon-section" aria-labelledby="placement-history-title"><div class="demon-section-heading"><h3 id="placement-history-title">${escapeHTML(t('placementHistory'))}</h3></div><ul class="placement-history-list">${historyEvents}</ul></section>` : ''}
+                </main>
+            `;
+
+            const hero = contentPanel.querySelector('.demon-hero');
+            if (hero && imageUrl) hero.style.setProperty('--hero-art', `url("${imageUrl}")`);
+            const preview = contentPanel.querySelector('.demon-hero-preview img');
+            if (preview) preview.addEventListener('error', () => {
+                if (preview.dataset.fallbackSrc && !preview.dataset.fallbackAttempted) {
+                    preview.dataset.fallbackAttempted = 'true';
+                    preview.src = preview.dataset.fallbackSrc;
+                    return;
+                }
+                preview.hidden = true;
+                const placeholder = preview.parentElement.querySelector('.image-placeholder');
+                if (placeholder) placeholder.hidden = false;
+            });
+        }
+
+        function renderRecords() {
+            activeProfileKey = null;
+            contentPanel.classList.remove('top-one-background', 'legacy-background');
+            const players = new Map();
+            rankedEntries().forEach(([rank, demon]) => {
+                let verifierAwarded = false;
+                (demon.records || []).forEach(record => {
+                    const name = String(record.user || '').trim();
+                    if (!name) return;
+                    const isVerifier = String(record.proof || '').toLocaleLowerCase().includes('verif');
+                    if (isVerifier && verifierAwarded) return;
+                    verifierAwarded ||= isVerifier;
+
+                    const key = name.toLocaleLowerCase();
+                    const player = players.get(key) || { name, points: 0, completions: 0, verifications: 0, history: [] };
+                    const levelPoints = pointsForPlacement(Number(rank));
+                    const verificationPoints = isVerifier && levelPoints > 0 ? 50 : 0;
+                    const earnedPoints = levelPoints + verificationPoints;
+                    player.history.push({ rank: Number(rank), level: demon.title, imageUrl: demon.imageUrl || '', role: isVerifier ? t('historyVerifier') : t('historyCompletion'), points: earnedPoints });
+                    player.points += levelPoints;
+                    player.completions++;
+                    if (isVerifier) {
+                        player.points += verificationPoints;
+                        player.verifications++;
+                    }
+                    players.set(key, player);
+                });
+            });
+
+            leaderboardPlayers = players;
+            const leaderboard = [...players.values()].sort((first, second) => second.points - first.points || first.name.localeCompare(second.name));
+            const totalCompletions = leaderboard.reduce((sum, player) => sum + player.completions, 0);
+            const totalVerifications = leaderboard.reduce((sum, player) => sum + player.verifications, 0);
+            const totalPoints = leaderboard.reduce((sum, player) => sum + player.points, 0);
+            const statistics = [
+                { label: t('totalRankedPlayers'), value: leaderboard.length.toLocaleString(currentLanguage) },
+                { label: t('totalCompletions'), value: totalCompletions.toLocaleString(currentLanguage) },
+                { label: t('totalVerifications'), value: totalVerifications.toLocaleString(currentLanguage) },
+                { label: t('totalPlayerPoints'), value: totalPoints.toLocaleString(currentLanguage) }
+            ];
+            const statisticCards = statistics.map(statistic => `
+                <article class="leaderboard-stat-card">
+                    <span class="leaderboard-stat-label">${escapeHTML(statistic.label)}</span>
+                    <strong class="leaderboard-stat-value">${escapeHTML(statistic.value)}</strong>
+                </article>
+            `).join('');
+            const podiumPlaces = [
+                { player: leaderboard[1], rank: 2, label: t('secondPlace') },
+                { player: leaderboard[0], rank: 1, label: t('firstPlace') },
+                { player: leaderboard[2], rank: 3, label: t('thirdPlace') }
+            ].filter(place => place.player);
+            const podiumCards = podiumPlaces.map(({ player, rank, label }) => `
+                <article class="podium-card podium-place-${rank}">
+                    <div class="podium-card-content">
+                        <span class="podium-medal" aria-hidden="true">${rank}</span>
+                        <span class="podium-place-label">${escapeHTML(label)}</span>
+                        <button class="player-history-trigger podium-player-name" type="button" data-player-key="${escapeHTML(player.name.toLocaleLowerCase())}">${escapeHTML(player.name)}</button>
+                        <strong class="podium-points">${player.points.toLocaleString(currentLanguage)} ${escapeHTML(t('points'))}</strong>
+                        <span class="podium-completions"><strong>${player.completions.toLocaleString(currentLanguage)}</strong> ${escapeHTML(t('completions'))}</span>
+                    </div>
+                    <div class="podium-stage" aria-hidden="true">#${rank}</div>
+                </article>
+            `).join('');
+            const remainingPlayers = leaderboard.slice(3);
+            const remainingRows = remainingPlayers.map((player, index) => `
+                <article class="leaderboard-player-row">
+                    <span class="leaderboard-player-rank">#${index + 4}</span>
+                    <div class="leaderboard-player-info">
+                        <button class="player-history-trigger leaderboard-player-name" type="button" data-player-key="${escapeHTML(player.name.toLocaleLowerCase())}">${escapeHTML(player.name)}</button>
+                        <div class="leaderboard-player-metrics">
+                            <span class="leaderboard-player-metric"><strong>${player.completions.toLocaleString(currentLanguage)}</strong> ${escapeHTML(t('completions'))}</span>
+                            <span class="leaderboard-player-metric"><strong>${player.verifications.toLocaleString(currentLanguage)}</strong> ${escapeHTML(t('verifications'))}</span>
+                        </div>
+                    </div>
+                    <div class="leaderboard-player-score">
+                        <strong>${player.points.toLocaleString(currentLanguage)}</strong>
+                        <span>${escapeHTML(t('points'))}</span>
+                    </div>
+                </article>
+            `).join('');
+
+            contentPanel.innerHTML = `
+                <section class="records-page" aria-labelledby="records-title">
+                    <h2 id="records-title">${escapeHTML(t('playerRecords'))}</h2>
+                    <p class="records-intro">${escapeHTML(t('recordsIntro'))}</p>
+                    <div class="leaderboard-stats">${statisticCards}</div>
+                    ${leaderboard.length ? `
+                        <section aria-labelledby="leaderboard-podium-title">
+                            <div class="leaderboard-section-heading"><h3 id="leaderboard-podium-title">${escapeHTML(t('leaderboardPodium'))}</h3></div>
+                            <div class="leaderboard-podium">${podiumCards}</div>
+                        </section>
+                        ${remainingPlayers.length ? `
+                            <section aria-labelledby="leaderboard-rankings-title">
+                                <div class="leaderboard-section-heading"><h3 id="leaderboard-rankings-title">${escapeHTML(t('leaderboardRankings'))}</h3><span class="leaderboard-section-count">${remainingPlayers.length.toLocaleString(currentLanguage)}</span></div>
+                                <div class="leaderboard-player-list">${remainingRows}</div>
+                            </section>
+                        ` : ''}
+                    ` : `<p class="records-empty">${escapeHTML(t('noPlayerRecords'))}</p>`}
+                    <div class="panel-section records-rules">
+                        <h3>${escapeHTML(t('scoringRules'))}</h3>
+                        <p>${escapeHTML(t('scoringDescription'))}</p>
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderPlayerProfile(playerKey) {
+            const player = leaderboardPlayers.get(playerKey);
+            if (!player) return;
+            activeProfileKey = playerKey;
+            contentPanel.classList.remove('top-one-background', 'legacy-background');
+            const cards = [...player.history]
+                .sort((first, second) => first.rank - second.rank)
+                .map(item => {
+                    const imageUrl = safeMediaUrl(item.imageUrl);
+                    const rawImageUrl = String(item.imageUrl || '');
+                    const fallbackImageUrl = rawImageUrl.startsWith('images/')
+                        ? safeMediaUrl(rawImageUrl.slice('images/'.length))
+                        : '';
+                    const image = imageUrl
+                        ? `<img src="${escapeHTML(imageUrl)}" data-fallback-src="${escapeHTML(fallbackImageUrl)}" alt="${escapeHTML(t('previewOf'))} ${escapeHTML(item.level)}"><div class="image-placeholder" hidden>${escapeHTML(t('previewUnavailable'))}</div>`
+                        : `<div class="image-placeholder">${escapeHTML(t('previewUnavailable'))}</div>`;
+                    return `
+                        <article class="player-level-card">
+                            <div class="player-level-image">${image}</div>
+                            <div class="player-level-details">
+                                <span class="player-level-rank">#${item.rank}</span>
+                                <h4>${escapeHTML(item.level)}</h4>
+                                <p>${escapeHTML(item.role)}</p>
+                                <p>+${item.points} ${escapeHTML(t('points'))}</p>
+                            </div>
+                        </article>
+                    `;
+                })
+                .join('');
+
+            contentPanel.innerHTML = `
+                <section class="records-page player-profile" aria-labelledby="player-profile-title">
+                    <button class="button button-secondary player-profile-back" type="button" data-action="back-to-records">${escapeHTML(t('backToRecords'))}</button>
+                    <h2 id="player-profile-title">${escapeHTML(t('playerHistoryTitle', { name: player.name }))}</h2>
+                    <div class="player-profile-summary">
+                        <span><strong>${player.points}</strong> ${escapeHTML(t('points'))}</span>
+                        <span><strong>${player.completions}</strong> ${escapeHTML(t('completions'))}</span>
+                        <span><strong>${player.verifications}</strong> ${escapeHTML(t('verifications'))}</span>
+                    </div>
+                    <div class="panel-section">
+                        <h3>${escapeHTML(t('completedLevels'))}</h3>
+                        <div class="player-level-grid">${cards}</div>
+                    </div>
+                </section>
+            `;
+
+            contentPanel.querySelectorAll('.player-level-image img').forEach(image => {
+                image.addEventListener('error', () => {
+                    if (image.dataset.fallbackSrc && !image.dataset.fallbackAttempted) {
+                        image.dataset.fallbackAttempted = 'true';
+                        image.src = image.dataset.fallbackSrc;
+                        return;
+                    }
+                    image.hidden = true;
+                    image.nextElementSibling.hidden = false;
+                });
+            });
+        }
+
+        function renderChangelog() {
+            contentPanel.classList.remove('top-one-background', 'legacy-background');
+            const renderOrderChanges = changes => [...changes].sort((first, second) => first.rank - second.rank).map(change => {
+                const formatKey = change.action === 'topOne'
+                    ? (Number.isInteger(change.days) ? 'changelogTopOneFormat' : 'changelogTopOnePending')
+                    : change.action === 'added' ? 'changelogAddedFormat'
+                    : change.action === 'removed' ? 'changelogRemovedFormat'
+                        : 'changelogMovedFormat';
+                return `<li>${escapeHTML(t(formatKey, {
+                    level: change.title,
+                    rank: change.rank,
+                    above: change.above,
+                    below: change.below,
+                    oldRank: change.oldRank,
+                    previousTop: change.previousTop,
+                    days: change.days
+                }))}</li>`;
+            }).join('');
+            const release211OrderChangeItems = renderOrderChanges(release211OrderChanges);
+            const release23OrderChangeItems = renderOrderChanges(release23OrderChanges);
+            const orderChangeItems = renderOrderChanges(orderChanges);
+            contentPanel.innerHTML = `
+                <section class="records-page changelog-page" aria-labelledby="changelog-title">
+                    <h2 id="changelog-title">${escapeHTML(t('changelogTitle'))}</h2>
+                    <p class="records-intro">${escapeHTML(t('changelogIntro'))}</p>
+                    <div class="changelog-list">
+                        <article class="panel-section changelog-entry changelog-entry-major">
+                            <h3><span class="changelog-release-heading"><span>${escapeHTML(t('release23'))}</span><span class="changelog-big-update">${escapeHTML(t('bigUpdate'))}</span></span><span class="changelog-release-date">${escapeHTML(t('release23Status'))}</span></h3>
+                            <h4>${escapeHTML(t('changelogChanges'))}</h4>
+                            <ul><li>${escapeHTML(t('playerProfilesUpdate'))}</li><li>${escapeHTML(t('demonProfilesRedesignUpdate'))}</li><li>${escapeHTML(t('topOneRedThemeUpdate'))}</li><li>${escapeHTML(t('legacyProfileThemeUpdate'))}</li><li>${escapeHTML(t('recordsLeaderboardUpdate'))}</li></ul>
+                            <h4>${escapeHTML(t('release23OrderTitle'))}</h4>
+                            ${release23OrderChanges.length ? `<ul>${release23OrderChangeItems}</ul>` : `<p>${escapeHTML(t('noRelease23OrderChanges'))}</p>`}
+                        </article>
+                        <article class="panel-section changelog-entry">
+                            <h3><span>${escapeHTML(t('release211'))}</span><span class="changelog-release-date">${escapeHTML(t('release211Date'))}</span></h3>
+                            <h4>${escapeHTML(t('changelogChanges'))}</h4>
+                            <ul><li>${escapeHTML(t('legacyLevelUpdate'))}</li><li>${escapeHTML(t('pointsScaleUpdate'))}</li><li>${escapeHTML(t('difficultyDataUpdate'))}</li><li>${escapeHTML(t('requirementDataUpdate'))}</li></ul>
+                            <h4>${escapeHTML(t('release211OrderTitle'))}</h4>
+                            ${release211OrderChanges.length ? `<ul>${release211OrderChangeItems}</ul>` : `<p>${escapeHTML(t('noRelease211OrderChanges'))}</p>`}
+                        </article>
+                        <article class="panel-section changelog-entry">
+                            <h3><span>${escapeHTML(t('nextRelease'))}</span><span class="changelog-release-date">${escapeHTML(t('nextReleaseDate'))}</span></h3>
+                            <ul><li>${escapeHTML(t('changelogSectionAdded'))}</li><li>${escapeHTML(t('changelogListSync'))}</li></ul>
+                            <h4>${escapeHTML(t('changelogOrderTitle'))}</h4>
+                            ${orderChanges.length ? `<ul>${orderChangeItems}</ul>` : `<p>${escapeHTML(t('noLevelOrderChanges'))}</p>`}
+                        </article>
+                        <article class="panel-section changelog-entry changelog-entry-major">
+                            <h3><span class="changelog-release-heading"><span>${escapeHTML(t('currentRelease'))}</span><span class="changelog-big-update">${escapeHTML(t('bigUpdate'))}</span></span><span class="changelog-release-date">${escapeHTML(t('releaseDate'))}</span></h3>
+                            <h4>${escapeHTML(t('changelogChanges'))}</h4>
+                            <ul>
+                                <li><strong>${escapeHTML(t('changelogDesign'))}</strong><ul><li>${escapeHTML(t('changelogDarkTheme'))}</li><li>${escapeHTML(t('changelogTopOneRed'))}</li><li>${escapeHTML(t('changelogLanguages'))}</li></ul></li>
+                                <li><strong>${escapeHTML(t('changelogPlayerPoints'))}</strong><ul><li>${escapeHTML(t('changelogEarnPoints'))}</li><li>${escapeHTML(t('changelogVerificationBonus'))}</li></ul></li>
+                                <li><strong>${escapeHTML(t('changelogInGameDifficulty'))}</strong><ul><li>${escapeHTML(t('changelogUnratedEstimate'))}</li><li>${escapeHTML(t('changelogRobtopEstimate'))}</li></ul></li>
+                                <li><strong>${escapeHTML(t('changelogAlwaysAvailable'))}</strong><ul><li>${escapeHTML(t('changelogOfficialPage'))}</li></ul></li>
+                            </ul>
+                            <h4>${escapeHTML(t('changelogRankings'))}</h4>
+                            <ul><li>${escapeHTML(t('changelogNewTopOne'))}</li><li>${escapeHTML(t('changelogNewVerifiedLevels'))}</li></ul>
+                        </article>
+                    </div>
+                </section>
+            `;
+        }
+
+        function openEditor(rank = null) {
+            editingRank = rank;
+            editorForm.reset();
+            const demon = rank ? demonsData[rank] : null;
+            document.getElementById('editor-title').textContent = t(demon ? 'editTitle' : 'addTitle');
+            const fields = editorForm.elements;
+            fields.namedItem('title').value = demon?.title || '';
+            fields.namedItem('creator').value = demon?.creator || '';
+            fields.namedItem('publisher').value = demon?.publisher || '';
+            fields.namedItem('requirement').value = demon?.requirement || '100%';
+            fields.namedItem('difficulty').value = demon?.difficulty || 'Not Rated';
+            fields.namedItem('estimatedDifficulty').value = demon?.estimatedDifficulty || '';
+            updateEstimatedDifficultyVisibility();
+            fields.namedItem('placement').max = String(Math.max(1, rankedEntries().length + (demon ? 0 : 1)));
+            fields.namedItem('placement').value = demon ? String(rankedEntries().findIndex(([entryRank]) => entryRank === rank) + 1) : String(rankedEntries().length + 1);
+            updatePlacementPoints();
+            fields.namedItem('imageUrl').value = demon?.imageUrl && !demon.imageUrl.startsWith('data:image/') ? demon.imageUrl : '';
+            fields.namedItem('videoUrl').value = demon?.videoUrl || '';
+            recordFields.innerHTML = '';
+            (demon?.records || []).forEach(addRecordField);
+            editor.showModal();
+            fields.namedItem('title').focus();
+        }
+
+        function updatePlacementPoints() {
+            const placement = Math.max(1, Number(editorForm.elements.namedItem('placement').value) || 1);
+            document.getElementById('placement-points').textContent = `${pointsForPlacement(placement)} ${t('points')}`;
+        }
+
+        function updateEstimatedDifficultyVisibility() {
+            const difficulty = editorForm.elements.namedItem('difficulty').value;
+            const hasEstimatedDifficulty = difficulty === 'Not Rated' || difficulty === 'RobTop Demon';
+            document.getElementById('estimated-difficulty-field').hidden = !hasEstimatedDifficulty;
+            document.getElementById('estimated-difficulty-label').textContent = t(difficulty === 'RobTop Demon' ? 'robtopEstimatedDifficulty' : 'estimatedDifficulty');
+            if (!hasEstimatedDifficulty) editorForm.elements.namedItem('estimatedDifficulty').value = '';
+        }
+
+        adminToggle.addEventListener('click', () => {
+            if (adminMode) {
+                adminMode = false;
+                adminToggle.textContent = t('enableEditing');
+                adminToggle.setAttribute('aria-pressed', 'false');
+                addButton.hidden = true;
+                adminStatus.textContent = '';
+                renderList();
+                return;
+            }
+
+            ownerCodeError.textContent = '';
+            ownerCodeForm.reset();
+            ownerCodeDialog.showModal();
+            ownerCodeInput.focus();
+        });
+
+        ownerCodeForm.addEventListener('submit', event => {
+            event.preventDefault();
+            if (ownerCodeInput.value !== OWNER_EDIT_CODE) {
+                ownerCodeError.textContent = t('incorrectOwnerCode');
+                ownerCodeInput.select();
+                return;
+            }
+
+            adminMode = true;
+            adminToggle.textContent = t('finishEditing');
+            adminToggle.setAttribute('aria-pressed', 'true');
+            addButton.hidden = false;
+            adminStatus.textContent = t('editingEnabled');
+            ownerCodeDialog.close();
+            ownerCodeForm.reset();
+            ownerCodeError.textContent = '';
+            renderList();
+        });
+
+        document.getElementById('cancel-owner-code').addEventListener('click', () => {
+            ownerCodeDialog.close();
+        });
+        ownerCodeDialog.addEventListener('close', () => {
+            ownerCodeForm.reset();
+            ownerCodeError.textContent = '';
+        });
+
+        languageToggle.addEventListener('click', () => {
+            currentLanguage = currentLanguage === 'en' ? 'es' : 'en';
+            try {
+                localStorage.setItem(LANGUAGE_STORAGE_KEY, currentLanguage);
+            } catch (error) {
+                console.warn('Could not save the selected language.', error);
+            }
+            applyTranslations();
+            renderList();
+            const activeView = navLinks.querySelector('[data-view].active')?.dataset.view || 'demons';
+            sidebar.hidden = activeView !== 'demons';
+            if (activeView === 'records') {
+                const profileKey = activeProfileKey;
+                renderRecords();
+                if (profileKey) renderPlayerProfile(profileKey);
+            }
+            else if (activeView === 'changelog') renderChangelog();
+            else if (demonsData[activeRank]) selectLevel(activeRank);
+            else contentPanel.innerHTML = `<div class="level-header"><h2>${escapeHTML(t('emptyList'))}</h2><p>${escapeHTML(t('addToStart'))}</p></div>`;
+        });
+
+        navLinks.addEventListener('click', event => {
+            const link = event.target.closest('[data-view]');
+            if (!link) return;
+            event.preventDefault();
+            navLinks.querySelectorAll('[data-view]').forEach(navLink => navLink.classList.toggle('active', navLink === link));
+            const view = link.dataset.view;
+            sidebar.hidden = view !== 'demons';
+            if (view === 'records') renderRecords();
+            else if (view === 'changelog') renderChangelog();
+            else if (demonsData[activeRank]) selectLevel(activeRank);
+            else contentPanel.innerHTML = `<div class="level-header"><h2>${escapeHTML(t('emptyList'))}</h2><p>${escapeHTML(t('addToStart'))}</p></div>`;
+        });
+
+        contentPanel.addEventListener('click', event => {
+            const backButton = event.target.closest('[data-action="back-to-records"]');
+            if (backButton) {
+                renderRecords();
+                return;
+            }
+            const demonRecordTrigger = event.target.closest('.demon-record-player');
+            if (demonRecordTrigger) {
+                navLinks.querySelectorAll('[data-view]').forEach(navLink => navLink.classList.toggle('active', navLink.dataset.view === 'records'));
+                sidebar.hidden = true;
+                renderRecords();
+                renderPlayerProfile(demonRecordTrigger.dataset.playerKey);
+                return;
+            }
+            const trigger = event.target.closest('.player-history-trigger');
+            if (!trigger) return;
+            renderPlayerProfile(trigger.dataset.playerKey);
+        });
+
+        addButton.addEventListener('click', () => openEditor());
+        editorForm.elements.namedItem('placement').addEventListener('input', updatePlacementPoints);
+        editorForm.elements.namedItem('difficulty').addEventListener('change', updateEstimatedDifficultyVisibility);
+        document.getElementById('add-record').addEventListener('click', () => {
+            addRecordField();
+            recordFields.querySelector('.record-editor-row:last-child input').focus();
+        });
+        recordFields.addEventListener('click', event => {
+            const removeButton = event.target.closest('.remove-record');
+            if (removeButton) {
+                removeButton.closest('.record-editor-row').remove();
+                updateVerifierChoices();
+            }
+        });
+        recordFields.addEventListener('change', event => {
+            if (event.target.matches('[name="recordRole"]')) updateVerifierChoices();
+        });
+        searchInput.addEventListener('input', renderList);
+        listContainer.addEventListener('click', event => {
+            const row = event.target.closest('.list-item');
+            if (!row) return;
+            const rank = row.dataset.rank;
+            const action = event.target.closest('[data-action]')?.dataset.action;
+            if (action === 'edit') return openEditor(rank);
+            if (action === 'delete') {
+                if (!confirm(t('removeConfirmation', { title: demonsData[rank].title }))) return;
+                const oldIndex = rankedEntries().findIndex(([entryRank]) => entryRank === rank);
+                const removedDemon = demonsData[rank];
+                const remaining = rankedEntries().filter(([entryRank]) => entryRank !== rank);
+                renumberEntries(remaining);
+                saveData();
+                recordOrderChange({ action: 'removed', title: removedDemon.title, rank: oldIndex + 1, above: '', below: '' });
+                if (oldIndex === 0 && remaining.length) {
+                    recordOrderChange({
+                        action: 'topOne',
+                        title: remaining[0][1].title,
+                        rank: 1,
+                        previousTop: removedDemon.title,
+                        days: null
+                    });
+                }
+                renderList();
+                if (remaining.length) selectLevel(String(Math.min(oldIndex + 1, remaining.length)));
+                else contentPanel.innerHTML = `<div class="level-header"><h2>${escapeHTML(t('emptyList'))}</h2><p>${escapeHTML(t('addToStart'))}</p></div>`;
+                return;
+            }
+            selectLevel(rank);
+        });
+
+        editorForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const fields = editorForm.elements;
+            const submitButton = editorForm.querySelector('[type="submit"]');
+            submitButton.disabled = true;
+            const records = [...recordFields.querySelectorAll('.record-editor-row')].map(row => ({
+                user: row.querySelector('[name="recordUser"]').value.trim(),
+                proof: row.querySelector('[name="recordRole"]').value
+            })).filter(record => record.user);
+            if (records.filter(record => record.proof.toLocaleLowerCase().includes('verif')).length > 1) {
+                adminStatus.textContent = t('verifierLimit');
+                submitButton.disabled = false;
+                return;
+            }
+            const demon = {
+                title: fields.namedItem('title').value.trim(),
+                creator: fields.namedItem('creator').value.trim(),
+                publisher: fields.namedItem('publisher').value.trim(),
+                requirement: fields.namedItem('requirement').value.trim(),
+                difficulty: fields.namedItem('difficulty').value,
+                estimatedDifficulty: ['Not Rated', 'RobTop Demon'].includes(fields.namedItem('difficulty').value) ? fields.namedItem('estimatedDifficulty').value : '',
+                points: 0,
+                imageUrl: fields.namedItem('imageUrl').value.trim() || (editingRank ? demonsData[editingRank].imageUrl : ''),
+                videoUrl: fields.namedItem('videoUrl').value.trim(),
+                records
+            };
+            try {
+                const imageFile = fields.namedItem('imageFile').files[0];
+                if (imageFile) demon.imageUrl = await compressImage(imageFile);
+
+                const current = rankedEntries();
+                const previousTopRank = current[0]?.[0];
+                const previousTopTitle = current[0]?.[1].title || '';
+                const previousIndex = editingRank ? current.findIndex(([rank]) => rank === editingRank) : current.length;
+                const previousRank = previousIndex + 1;
+                if (editingRank) current.splice(previousIndex, 1);
+                const destination = Math.max(0, Math.min(current.length, Number(fields.namedItem('placement').value) - 1));
+                current.splice(destination, 0, [editingRank || '', demon]);
+                const topOneChanged = previousTopRank !== current[0]?.[0];
+                renumberEntries(current);
+                activeRank = String(destination + 1);
+                saveData();
+                if (topOneChanged) {
+                    recordOrderChange({
+                        action: 'topOne',
+                        title: current[0][1].title,
+                        rank: 1,
+                        previousTop: previousTopTitle,
+                        days: null
+                    });
+                } else if (!editingRank || previousIndex !== destination) {
+                    const neighbors = orderNeighbors(current, destination);
+                    recordOrderChange({
+                        action: editingRank ? 'moved' : 'added',
+                        title: demon.title,
+                        rank: destination + 1,
+                        ...neighbors,
+                        ...(editingRank ? { oldRank: previousRank } : {})
+                    });
+                }
+                editor.close();
+                renderList();
+                selectLevel(activeRank);
+            } catch (error) {
+                adminStatus.textContent = error.message || t('saveFailed');
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        document.getElementById('close-editor').addEventListener('click', () => editor.close());
+        document.getElementById('cancel-editor').addEventListener('click', () => editor.close());
+        editor.addEventListener('click', event => { if (event.target === editor) editor.close(); });
+
+        // Refresh stored points for every existing level to match its current placement.
+        try {
+            const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+            if (savedLanguage === 'en' || savedLanguage === 'es') currentLanguage = savedLanguage;
+        } catch (error) {
+            console.warn('Could not load the saved language preference.', error);
+        }
+        applyTranslations();
+        renumberEntries(rankedEntries());
+        saveData();
+        renderList();
+        selectLevel(rankedEntries()[0][0]);
+    </script>
+</body>
+</html>
